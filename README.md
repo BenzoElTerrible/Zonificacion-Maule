@@ -12,14 +12,14 @@ Memoria de título orientada a la construcción y evaluación de una zonificaci�
 
 ## Pipeline general
 
-ERA5-Land diario  
-→ control de calidad  
-→ descriptores climatológicos por celda  
-→ estandarización  
-→ PCA  
-→ HAC-Ward / SKATER  
+ERA5-Land diario
+→ control de calidad
+→ descriptores climatológicos por celda
+→ estandarización
+→ PCA
+→ HAC-Ward / SKATER
 → evaluación espacial y temporal
 
 ## Estado actual
 
-Configuración inicial del entorno reproducible y definición de la unidad espacial basada en ERA5-Land.
+Configuración inicial del entorno reproducible y preparación de la Actividad 1.1: definición de la unidad espacial basada en ERA5-Land.
