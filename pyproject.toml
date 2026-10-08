@@ -2,4 +2,20 @@
 name = "zonificacion-maule"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "earthengine-api>=1.7.46",
+    "folium>=0.20.0",
+    "geopandas>=1.2.0",
+    "libpysal>=4.15.0",
+    "mapclassify>=2.11.0",
+    "matplotlib>=3.11.2",
+    "pandas>=3.0.6",
+    "pyarrow>=25.0.1",
+    "shapely>=2.1.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.16.10",
+]
