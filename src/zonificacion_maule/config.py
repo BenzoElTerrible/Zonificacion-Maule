@@ -58,3 +58,17 @@ SUBDERE_REGION_NAME_FIELD = "REGION"
 SUBDERE_MAULE_CODE = "07"
 
 SUBDERE_SOURCE_NAME = "SUBDERE DPA 2023"
+
+# ============================================================
+# DOMINIO CLIMÁTICO ERA5-LAND
+# ============================================================
+
+# Celdas espacialmente válidas del Maule pero persistentemente
+# enmascaradas en ERA5-Land durante el QA de la Actividad 1.2.
+ERA5_UNAVAILABLE_PIXEL_IDS = [
+    "ERA5_r1252_c1077",
+    "ERA5_r1256_c1074",
+]
+
+# Año utilizado para la validación anual previa a 1991-2020.
+ERA5_VALIDATION_YEAR = 2024
