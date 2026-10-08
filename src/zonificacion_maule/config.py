@@ -72,3 +72,10 @@ ERA5_UNAVAILABLE_PIXEL_IDS = [
 
 # Año utilizado para la validación anual previa a 1991-2020.
 ERA5_VALIDATION_YEAR = 2024
+
+# ============================================================
+# ERA5-LAND - PERIODO CLIMATOLÓGICO
+# ============================================================
+
+ERA5_BASELINE_START_YEAR = 1991
+ERA5_BASELINE_END_YEAR = 2020
