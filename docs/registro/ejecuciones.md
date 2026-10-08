@@ -1,0 +1,289 @@
+# Registro de ejecuciones
+
+## OE1 - Actividad 1.1
+
+### Grilla canónica ERA5-Land con SUBDERE 2023
+
+Commit:
+
+`15d0718`
+
+Mensaje:
+
+`feat: finalize ERA5 grid with SUBDERE 2023 boundary`
+
+Resultados:
+
+- celdas de soporte: 353;
+- celdas interiores: 250;
+- celdas de frontera: 103;
+- celdas de análisis: 302;
+- celdas excluidas: 51;
+- pixel_id únicos: sí;
+- geometrías válidas: sí;
+- componentes Rook de análisis: 1;
+- islas Rook: 0.
+
+Archivos principales:
+
+`data/processed/grid_era5.parquet`
+
+`data/processed/grid_era5.gpkg`
+
+`data/processed/maule_subdere2023.gpkg`
+
+`data/processed/grid_metadata.json`
+
+`outputs/figures/grid_era5.png`
+
+`outputs/maps/grid_era5_interactivo.html`
+
+Estado:
+
+**VALIDADA**
+
+---
+
+# OE1 - Actividad 1.2
+
+## Piloto ERA5-Land - Enero 2024
+
+Código de extracción inicial:
+
+`25b147b`
+
+Branch:
+
+`feat/oe1-era5-pilot-act1.2`
+
+Periodo:
+
+`2024-01-01` a `2024-02-01`, fin exclusivo.
+
+Dominio inicial:
+
+302 celdas.
+
+Días:
+
+31.
+
+Filas esperadas:
+
+9362.
+
+Filas obtenidas:
+
+9362.
+
+Duplicados:
+
+0.
+
+### Hallazgo principal
+
+Se detectaron 62 filas con todas las bandas faltantes.
+
+Posteriormente se determinó que correspondían a dos celdas durante los
+31 días.
+
+### Datos
+
+`data/raw/era5/pilot/era5_pilot_2024_01.parquet`
+
+### QA
+
+`outputs/reports/act_1_2_era5_pilot_qa.csv`
+
+### Metadata
+
+`outputs/reports/act_1_2_era5_pilot_metadata.json`
+
+### Bitácora
+
+`docs/bitacora/act_1_2_era5_pilot.md`
+
+### Log
+
+`outputs/logs/act_1_2_era5_pilot.log`
+
+### Tag del hito
+
+`oe1-a1.2-pilot-2024-01-v1`
+
+La documentación del piloto fue incorporada posteriormente mediante el
+commit:
+
+`6668741`
+
+Estado:
+
+**VALIDADO CON INCIDENCIA DOCUMENTADA**
+
+---
+
+## Diagnóstico de celdas faltantes
+
+Script:
+
+`src/zonificacion_maule/diagnose_missing.py`
+
+Commit del script:
+
+`a801a7f`
+
+Celdas:
+
+`ERA5_r1252_c1077`
+
+`ERA5_r1256_c1074`
+
+Fechas de diagnóstico:
+
+- 1991-01-15;
+- 2000-01-15;
+- 2010-01-15;
+- 2020-01-15;
+- 2024-01-15.
+
+Resultado:
+
+ambas celdas permanecieron enmascaradas en todas las fechas
+inspeccionadas.
+
+Log:
+
+`outputs/logs/act_1_2_missing_cells_temporal.log`
+
+Estado:
+
+**DIAGNÓSTICO COMPLETADO**
+
+---
+
+## Validación de conectividad del dominio climático
+
+Dominio espacial:
+
+302 celdas.
+
+Exclusiones ERA5-Land:
+
+2 celdas.
+
+Dominio climático:
+
+300 celdas.
+
+Resultado Rook:
+
+- componentes: 1;
+- islas: 0.
+
+Log:
+
+`outputs/logs/act_1_2_era5_domain_rook.log`
+
+Estado:
+
+**PASS**
+
+---
+
+## Validación anual ERA5-Land - 2024
+
+Run ID:
+
+`era5_2024_2ea6d1b`
+
+Commit:
+
+`2ea6d1b8ed834d65a011e10cbe2b19759e918e6c`
+
+Branch:
+
+`feat/oe1-era5-pilot-act1.2`
+
+Tag:
+
+`oe1-a1.2-era5-2024-v1`
+
+Dominio:
+
+300 celdas ERA5-Land.
+
+Periodo:
+
+2024 completo.
+
+Días:
+
+366.
+
+Filas esperadas:
+
+109800.
+
+Filas obtenidas:
+
+109800.
+
+Duplicados:
+
+0.
+
+Valores faltantes:
+
+0.
+
+Filas con faltantes:
+
+0.
+
+Estado:
+
+**PASS**
+
+### QA mensual
+
+Los doce meses finalizaron con:
+
+- cantidad esperada de filas;
+- 0 duplicados;
+- 0 valores faltantes;
+- estado PASS.
+
+### Dataset anual
+
+`data/raw/era5/2024/era5_2024_2ea6d1b/era5_2024.parquet`
+
+### QA anual
+
+`outputs/runs/oe1/act_1_2/era5_2024_2ea6d1b/annual_qa.csv`
+
+### Metadata
+
+`outputs/runs/oe1/act_1_2/era5_2024_2ea6d1b/metadata.json`
+
+### Manifest
+
+`outputs/runs/oe1/act_1_2/era5_2024_2ea6d1b/manifest.json`
+
+### Reporte
+
+`outputs/runs/oe1/act_1_2/era5_2024_2ea6d1b/report.md`
+
+### Log de terminal
+
+`outputs/logs/act_1_2_era5_2024_2ea6d1b.log`
+
+### Conclusión
+
+La extracción diaria ERA5-Land fue validada durante un año completo
+incluyendo las distintas estaciones del año.
+
+La estructura del dataset, cobertura temporal y disponibilidad de las
+300 celdas seleccionadas fueron consistentes durante 2024.
+
+Este run habilita el paso a la extracción climatológica 1991-2020,
+manteniendo controles de QA y almacenamiento incremental.
