@@ -1960,6 +1960,8 @@ dependencies = [
     { name = "matplotlib" },
     { name = "pandas" },
     { name = "pyarrow" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "shapely" },
     { name = "spopt" },
 ]
@@ -1980,6 +1982,8 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pandas", specifier = ">=3.0.6" },
     { name = "pyarrow", specifier = ">=25.0.1" },
+    { name = "scikit-learn", specifier = ">=1.9.1" },
+    { name = "scipy", specifier = ">=1.18.1" },
     { name = "shapely", specifier = ">=2.1.2" },
     { name = "spopt", specifier = ">=0.8.0" },
 ]
