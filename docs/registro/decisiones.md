@@ -297,3 +297,49 @@ Actividad 2.1 mediante análisis de redundancia y criterio físico.
 
 Copernicus DEM GLO-30 2024_1 queda establecido como fuente topográfica
 principal y NASADEM como contraste de sensibilidad para la Actividad 1.6.
+
+
+---
+
+## D012 - Construcción del escenario M1
+
+### Definición
+
+El escenario M1 se define como la integración de las características
+climáticas candidatas de M0 con los descriptores topográficos validados
+en la Actividad 1.6.
+
+La integración se realizará mediante una relación uno a uno utilizando
+`pixel_id`.
+
+### Composición inicial
+
+M1 contendrá:
+
+- 15 características climáticas candidatas;
+- 5 características topográficas candidatas;
+- 300 celdas ERA5-Land.
+
+Por tanto, antes de la selección de redundancia, M1 dispondrá de 20
+características candidatas.
+
+### Fuente topográfica
+
+Se utilizarán los descriptores derivados de Copernicus DEM GLO-30 2024_1.
+
+NASADEM permanece como fuente de contraste utilizada durante la
+Actividad 1.6 y no se añadirá como un segundo conjunto de variables a M1.
+
+### Alcance
+
+La Actividad 1.7 no realiza selección de variables, estandarización,
+PCA ni clustering.
+
+Estas operaciones corresponden al Objetivo Específico 2 y deberán
+ajustarse específicamente sobre M1.
+
+### Decisión
+
+M0 permanece como escenario climático principal y M1 se utiliza como
+experimento de sensibilidad para cuantificar el efecto de incorporar
+topografía.
