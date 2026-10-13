@@ -237,3 +237,63 @@ Git.
 
 Los resultados importantes se asociarán a su commit y run mediante
 metadata, manifests, logs y reportes.
+
+---
+
+## D011 - Caracterización topográfica para el escenario M1
+
+### Propósito
+
+La topografía se incorpora como análisis de sensibilidad del escenario
+climático principal M0. Su función es evaluar cuánto cambia la
+regionalización cuando se añade una representación parsimoniosa del
+relieve.
+
+### Dominio espacial
+
+Se utilizarán las mismas 300 celdas del dominio climático ERA5-Land.
+
+No se construirá una nueva grilla y no se realizará downscaling de las
+variables climáticas.
+
+Las geometrías corresponden a las celdas ERA5-Land completas ya
+establecidas como unidad espacial canónica.
+
+Dentro de cada geometría se utilizarán únicamente píxeles terrestres
+válidos del producto topográfico para evitar que cuerpos de agua,
+especialmente el océano en las celdas costeras, modifiquen los
+descriptores del relieve.
+
+### Fuente principal
+
+Copernicus DEM GLO-30 2024_1.
+
+### Fuente de contraste
+
+NASADEM.
+
+NASADEM no será considerado verdad de terreno. Su función es proporcionar
+una segunda representación de elevación con origen y procesamiento
+diferentes para evaluar la sensibilidad de los descriptores agregados a
+la fuente DEM utilizada.
+
+### Descriptores candidatos
+
+1. elevación media;
+2. desviación estándar de elevación;
+3. relieve interno P90-P10;
+4. pendiente media;
+5. media del valor absoluto de TPI con radio de 500 m.
+
+### Alcance
+
+No se incorporarán en el núcleo actual aspecto, CHILI, geomorphons,
+landforms, litología ni otros productos fisiográficos.
+
+La selección posterior de variables para M1 se realizará en la
+Actividad 2.1 mediante análisis de redundancia y criterio físico.
+
+### Decisión
+
+Copernicus DEM GLO-30 2024_1 queda establecido como fuente topográfica
+principal y NASADEM como contraste de sensibilidad para la Actividad 1.6.
