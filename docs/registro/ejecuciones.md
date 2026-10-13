@@ -416,3 +416,89 @@ Específico 2 y deberán ajustarse específicamente para M1.
 Estado:
 
 **PASS**
+
+
+---
+
+## Actividad 2.1 - Redundancia y estandarización de M1
+
+### Diagnóstico de redundancia 2.1a
+
+Run ID:
+
+`m1_redundancy_f1b6189`
+
+Commit productor:
+
+`f1b6189a45fb448ef4c4bbff72952061032def45`
+
+Entrada:
+
+- escenario M1;
+- 300 celdas;
+- 20 características candidatas.
+
+Control de calidad:
+
+- 300 `pixel_id` únicos;
+- 0 valores faltantes;
+- 0 valores infinitos;
+- 0 duplicados;
+- 0 características constantes.
+
+Criterio:
+
+Correlación de Pearson con umbral de revisión `|r| >= 0.90`.
+
+Resultado:
+
+- 39 pares candidatos a redundancia;
+- 28 pares clima-clima;
+- 6 pares topografía-topografía;
+- 5 pares clima-topografía.
+
+El umbral se utilizó como criterio de diagnóstico y no como regla de
+eliminación automática.
+
+### Selección y estandarización 2.1b
+
+Run ID:
+
+`m1_standardized_edafe25`
+
+Commit productor:
+
+`edafe25c8bc9dbfc87cf4188ac4d5e2581347433`
+
+Se conservaron las siete variables climáticas utilizadas por M0:
+
+- `temp_mean_annual_c`;
+- `temp_annual_range_c`;
+- `precip_annual_mm`;
+- `precip_seasonality_cv_pct`;
+- `net_solar_radiation_mean_mj_m2_day`;
+- `vpd_mean_kpa`;
+- `wind_mean_vector_m_s`.
+
+Como dimensión topográfica se seleccionó:
+
+- `relief_p90_p10_m`.
+
+La elevación media fue excluida por su elevada redundancia con el
+gradiente térmico. Las restantes métricas de rugosidad fueron excluidas
+por su elevada redundancia interna, manteniéndose `relief_p90_p10_m`
+como descriptor representativo de heterogeneidad altitudinal intrapíxel.
+
+Matriz final:
+
+- celdas: 300;
+- variables: 8;
+- missing: 0;
+- infinitos: 0.
+
+Las variables fueron estandarizadas mediante `StandardScaler` ajustado
+exclusivamente sobre M1 1991-2020.
+
+Estado:
+
+**PASS**
