@@ -627,3 +627,75 @@ multicriterio e integración de los resultados HAC-Ward y SKATER.
 Estado:
 
 **PASS**
+
+
+---
+
+## Actividad 2.4 - SKATER del escenario M1
+
+Run ID:
+
+`m1_skater_a498174`
+
+Commit productor:
+
+`a498174015c5d8e991e1b2de15f09bc3a9973a7d`
+
+Entrada:
+
+- escenario M1;
+- 300 celdas;
+- 3 componentes principales;
+- varianza PCA retenida: 93.7005%;
+- 0 valores faltantes;
+- 0 valores infinitos;
+- 0 geometrías inválidas.
+
+Grafo espacial:
+
+- contigüidad Rook;
+- 300 nodos;
+- 1 componente conexo;
+- 0 islas;
+- mínimo de vecinos: 1;
+- máximo de vecinos: 4;
+- promedio de vecinos: 3.6733.
+
+Configuración:
+
+- método SKATER;
+- variables de clustering: PC1, PC2 y PC3;
+- K evaluado entre 2 y 10;
+- `floor=1`;
+- restricción de conectividad espacial.
+
+Resultados:
+
+| K | Silhouette | Davies-Bouldin | WSS | Min | Max | Singletons | F |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 0.576279 | 0.636728 | 776.006352 | 124 | 176 | 0 | 0 |
+| 3 | 0.492246 | 0.737488 | 556.447324 | 59 | 176 | 0 | 0 |
+| 4 | 0.416146 | 0.792434 | 401.086846 | 28 | 148 | 0 | 0 |
+| 5 | 0.325858 | 0.810111 | 350.897525 | 12 | 136 | 0 | 0 |
+| 6 | 0.218068 | 1.073844 | 330.387344 | 12 | 101 | 0 | 0 |
+| 7 | 0.222914 | 1.332566 | 287.323018 | 8 | 93 | 0 | 0 |
+| 8 | 0.187213 | 1.442557 | 252.825325 | 8 | 93 | 0 | 0 |
+| 9 | 0.131412 | 1.444323 | 234.465872 | 8 | 93 | 0 | 0 |
+| 10 | 0.143413 | 1.406404 | 212.609091 | 8 | 93 | 0 | 0 |
+
+Óptimos internos individuales:
+
+- mayor Silhouette: K=2, 0.576279;
+- menor Davies-Bouldin: K=2, 0.636728.
+
+Todas las soluciones presentaron `fragmentation_excess = 0` y
+0 clusters desconectados.
+
+No se fija K final en esta actividad.
+
+La selección de K se realizará en la Actividad 2.5 mediante evaluación
+multicriterio.
+
+Estado:
+
+**PASS**
