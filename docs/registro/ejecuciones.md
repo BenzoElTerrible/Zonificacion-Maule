@@ -287,3 +287,74 @@ La estructura del dataset, cobertura temporal y disponibilidad de las
 
 Este run habilita el paso a la extracción climatológica 1991-2020,
 manteniendo controles de QA y almacenamiento incremental.
+
+---
+
+## Actividad 1.6 - Caracterización topográfica
+
+Run ID:
+
+`topography_e2aa21f`
+
+Commit:
+
+`e2aa21f02cb852765da6416451f0d217733a137c`
+
+Branch:
+
+`feat/oe1-topography-act1.6`
+
+Dominio:
+
+300 celdas ERA5-Land.
+
+Topología espacial:
+
+- componentes Rook: 1;
+- islas: 0.
+
+Fuente principal:
+
+Copernicus DEM GLO-30 2024_1.
+
+Fuente de contraste:
+
+NASADEM.
+
+Descriptores candidatos:
+
+- `elevation_mean_m`;
+- `elevation_sd_m`;
+- `relief_p90_p10_m`;
+- `slope_mean_deg`;
+- `tpi500_abs_mean_m`.
+
+Resultado del QA:
+
+- Copernicus: PASS;
+- NASADEM: PASS;
+- 300 celdas conservadas;
+- mismo dominio espacial utilizado por M0.
+
+Comparación Copernicus versus NASADEM:
+
+- elevación media: Pearson = 0.999997;
+- desviación estándar de elevación: Pearson = 0.999959;
+- relieve P90-P10: Pearson = 0.999897;
+- pendiente media: Pearson = 0.997836;
+- TPI500 absoluto medio: Pearson = 0.999600.
+
+Las correlaciones de rango de Spearman fueron igualmente superiores a
+0.998 para los cinco descriptores.
+
+Conclusión:
+
+Los descriptores agregados muestran una elevada estabilidad frente a la
+fuente DEM utilizada. Copernicus DEM GLO-30 2024_1 se mantiene como
+fuente principal para la construcción de M1 y NASADEM como contraste de
+sensibilidad. Esta comparación no considera NASADEM como verdad de
+terreno.
+
+Estado:
+
+**PASS**
