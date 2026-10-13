@@ -296,13 +296,17 @@ Run ID:
 
 `topography_e2aa21f`
 
-Commit:
+Commit productor:
 
 `e2aa21f02cb852765da6416451f0d217733a137c`
 
-Branch:
+Branch de implementación:
 
 `feat/oe1-topography-act1.6`
+
+Tag:
+
+`oe1-a1.6-topography-v1`
 
 Dominio:
 
@@ -329,32 +333,36 @@ Descriptores candidatos:
 - `slope_mean_deg`;
 - `tpi500_abs_mean_m`.
 
-Resultado del QA:
+Control de calidad:
 
 - Copernicus: PASS;
 - NASADEM: PASS;
-- 300 celdas conservadas;
-- mismo dominio espacial utilizado por M0.
+- 300 `pixel_id` únicos en ambas fuentes;
+- 0 valores faltantes;
+- 0 valores infinitos;
+- mismo dominio espacial de 300 celdas utilizado por M0.
 
 Comparación Copernicus versus NASADEM:
 
-- elevación media: Pearson = 0.999997;
-- desviación estándar de elevación: Pearson = 0.999959;
-- relieve P90-P10: Pearson = 0.999897;
-- pendiente media: Pearson = 0.997836;
-- TPI500 absoluto medio: Pearson = 0.999600.
+- elevación media: Pearson = 0.999997, Spearman = 0.999936;
+- desviación estándar de elevación: Pearson = 0.999959, Spearman = 0.999904;
+- relieve P90-P10: Pearson = 0.999897, Spearman = 0.999774;
+- pendiente media: Pearson = 0.997836, Spearman = 0.998064;
+- TPI500 absoluto medio: Pearson = 0.999600, Spearman = 0.999540.
 
-Las correlaciones de rango de Spearman fueron igualmente superiores a
-0.998 para los cinco descriptores.
+La mayor discrepancia puntual fue observada principalmente en celdas de
+relieve elevado. Estas diferencias no alteran la elevada correspondencia
+espacial observada entre ambas fuentes.
 
 Conclusión:
 
-Los descriptores agregados muestran una elevada estabilidad frente a la
-fuente DEM utilizada. Copernicus DEM GLO-30 2024_1 se mantiene como
-fuente principal para la construcción de M1 y NASADEM como contraste de
-sensibilidad. Esta comparación no considera NASADEM como verdad de
-terreno.
+Los descriptores topográficos agregados presentan una elevada estabilidad
+frente a la fuente DEM utilizada. Copernicus DEM GLO-30 2024_1 se mantiene
+como fuente principal para M1 y NASADEM como contraste de sensibilidad.
+
+La comparación no considera NASADEM como verdad de terreno.
 
 Estado:
 
 **PASS**
+
