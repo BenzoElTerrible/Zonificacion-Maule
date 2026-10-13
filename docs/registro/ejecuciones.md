@@ -366,3 +366,53 @@ Estado:
 
 **PASS**
 
+
+
+---
+
+## Actividad 1.7 - Construcción del escenario M1
+
+Run ID:
+
+`m1_features_1991_2020_be2d1a3`
+
+Commit productor:
+
+`be2d1a3cd86de7539e303bc67e1014f050c37fae`
+
+Branch de implementación:
+
+`feat/oe1-m1-act1.7`
+
+Fuentes:
+
+- M0 climático: `m0_features_1991_2020_0832ec9`;
+- topografía: `topography_e2aa21f`;
+- fuente topográfica seleccionada: Copernicus DEM GLO-30 2024_1.
+
+Dominio:
+
+300 celdas ERA5-Land.
+
+Composición inicial:
+
+- 15 características climáticas candidatas;
+- 5 características topográficas candidatas;
+- 20 características candidatas en total.
+
+Control de calidad:
+
+- filas: 300;
+- `pixel_id` únicos: 300;
+- celdas compartidas entre M0 y topografía: 300;
+- valores faltantes: 0;
+- valores infinitos: 0;
+- relación de integración: uno a uno mediante `pixel_id`.
+
+La Actividad 1.7 no realiza selección de variables, estandarización,
+PCA ni clustering. Estas operaciones corresponden al Objetivo
+Específico 2 y deberán ajustarse específicamente para M1.
+
+Estado:
+
+**PASS**
