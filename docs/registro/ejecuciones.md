@@ -567,3 +567,63 @@ Los scores PCA retenidos contienen:
 Estado:
 
 **PASS**
+
+
+---
+
+## Actividad 2.3 - HAC-Ward del escenario M1
+
+Run ID:
+
+`m1_hac_c7e03fc`
+
+Commit productor:
+
+`c7e03fc19d953cbce362c26964a03b36a3979482`
+
+Entrada:
+
+- escenario M1;
+- 300 celdas;
+- 3 componentes principales;
+- varianza PCA retenida: 93.7005%;
+- 0 valores faltantes;
+- 0 valores infinitos;
+- 0 `pixel_id` duplicados.
+
+Configuración:
+
+- Hierarchical Agglomerative Clustering;
+- linkage Ward;
+- distancia euclidiana;
+- una única jerarquía;
+- K evaluado entre 2 y 10;
+- scores PCA sin reestandarización posterior.
+
+Resultados:
+
+| K | Silhouette | Davies-Bouldin | WSS | Min cluster | Max cluster | Singletons |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 0.591468 | 0.587899 | 767.218764 | 100 | 200 | 0 |
+| 3 | 0.508822 | 0.667492 | 528.023968 | 36 | 164 | 0 |
+| 4 | 0.498022 | 0.629974 | 344.671348 | 36 | 123 | 0 |
+| 5 | 0.505265 | 0.637809 | 214.845018 | 35 | 123 | 0 |
+| 6 | 0.474663 | 0.688682 | 185.320154 | 24 | 123 | 0 |
+| 7 | 0.354064 | 0.849946 | 158.796272 | 24 | 65 | 0 |
+| 8 | 0.351948 | 0.822916 | 137.563987 | 8 | 65 | 0 |
+| 9 | 0.357904 | 0.805765 | 119.224541 | 8 | 65 | 0 |
+| 10 | 0.350035 | 0.810225 | 105.448857 | 8 | 65 | 0 |
+
+Óptimos internos individuales:
+
+- mayor Silhouette: K=2, 0.591468;
+- menor Davies-Bouldin: K=2, 0.587899.
+
+No se fija K final en esta actividad.
+
+La selección final de K se realizará posteriormente mediante evaluación
+multicriterio e integración de los resultados HAC-Ward y SKATER.
+
+Estado:
+
+**PASS**
