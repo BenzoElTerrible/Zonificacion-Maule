@@ -502,3 +502,68 @@ exclusivamente sobre M1 1991-2020.
 Estado:
 
 **PASS**
+
+
+---
+
+## Actividad 2.2 - PCA del escenario M1
+
+Run ID:
+
+`m1_pca_2b041d5`
+
+Commit productor:
+
+`2b041d5bb05428c16dd5722b5325d2048d5b51bc`
+
+Entrada:
+
+- escenario M1 estandarizado;
+- 300 celdas;
+- 8 variables;
+- 7 variables climáticas;
+- 1 descriptor topográfico: `relief_p90_p10_m`.
+
+Metadata espacial:
+
+- 300 `pixel_id` compartidos con la grilla canónica;
+- 0 coordenadas faltantes;
+- 0 coordenadas infinitas;
+- 1 componente Rook;
+- 0 islas.
+
+Configuración PCA:
+
+- `svd_solver='full'`;
+- sin whitening;
+- umbral de retención: 90% de varianza acumulada.
+
+Varianza explicada:
+
+- PC1: 73.4585%;
+- PC2: 11.7373%;
+- PC3: 8.5047%;
+- acumulada PC1-PC3: 93.7005%.
+
+Se retuvieron tres componentes principales.
+
+El descriptor `relief_p90_p10_m` presentó loadings de:
+
+- PC1: -0.3528;
+- PC2: 0.0318;
+- PC3: 0.4789.
+
+La incorporación de relieve modifica la estructura latente respecto de M0,
+pero no aumenta el número de componentes requeridos para superar el
+umbral de 90% de varianza acumulada.
+
+Los scores PCA retenidos contienen:
+
+- 300 celdas;
+- 3 componentes;
+- 0 valores faltantes;
+- 0 valores infinitos.
+
+Estado:
+
+**PASS**
