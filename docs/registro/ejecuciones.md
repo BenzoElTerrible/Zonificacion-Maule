@@ -763,3 +763,60 @@ coherencia espacial, parsimonia e interpretabilidad cartográfica.
 Estado:
 
 **PASS**
+
+
+---
+
+## Actividad 2.5 - Selección multicriterio del número de macrozonas
+
+Run diagnóstico:
+
+`k_diagnostics_2afd76f`
+
+Commit productor:
+
+`2afd76f71d7986a24813b85620fdde5b48c811b1`
+
+Se evaluaron K=2..10 integrando:
+
+- Silhouette;
+- Davies-Bouldin;
+- comportamiento de WSS;
+- tamaño de clusters;
+- singletons;
+- fragmentación espacial Rook;
+- estabilidad M0-M1 mediante ARI y NMI;
+- revisión cartográfica de las soluciones candidatas.
+
+M0 se mantuvo como escenario principal y M1 como escenario de
+sensibilidad a la incorporación de topografía.
+
+Los codos WSS fueron:
+
+- M0 HAC: K=5;
+- M0 SKATER: K=5;
+- M1 HAC: K=5;
+- M1 SKATER: K=4.
+
+La evaluación automática priorizó K=2, K=3 y K=4. K=5 también fue
+incluido en la revisión cartográfica debido a la evidencia del codo WSS.
+
+La revisión conjunta mostró que K=2 entrega la mejor separación interna,
+pero representa una zonificación demasiado general para el objetivo de
+regionalización. K=4 y K=5 añaden subdivisiones con mayor sensibilidad
+al método y al escenario.
+
+K=3 mantiene buena calidad interna, ausencia de fragmentación HAC en
+M0 y M1, elevada estabilidad frente a la incorporación de topografía
+y una estructura cartográfica interpretable y parsimoniosa.
+
+Se seleccionó un K común para mantener comparabilidad entre M0 y M1
+y entre HAC-Ward y SKATER.
+
+K seleccionado:
+
+**K = 3**
+
+Estado:
+
+**PASS**
