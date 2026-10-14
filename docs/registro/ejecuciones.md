@@ -699,3 +699,67 @@ multicriterio.
 Estado:
 
 **PASS**
+
+
+---
+
+## Actividad 2.5 - Selección multicriterio del número de macrozonas
+
+Run diagnóstico:
+
+`k_diagnostics_2afd76f`
+
+Commit productor del diagnóstico:
+
+`2afd76f71d7986a24813b85620fdde5b48c811b1`
+
+Se evaluaron valores de K entre 2 y 10 integrando:
+
+- Silhouette;
+- Davies-Bouldin;
+- comportamiento de WSS;
+- tamaño de clusters;
+- presencia de singletons;
+- fragmentación espacial mediante contigüidad Rook;
+- estabilidad M0-M1 mediante ARI y NMI;
+- coherencia cartográfica entre HAC-Ward y SKATER.
+
+M0 se mantuvo como escenario principal y M1 como escenario de
+sensibilidad a la incorporación de información topográfica.
+
+Los principales codos WSS se localizaron en:
+
+- M0 HAC: K=5;
+- M0 SKATER: K=5;
+- M1 HAC: K=5;
+- M1 SKATER: K=4.
+
+La evaluación automática priorizó inicialmente K=2, K=3 y K=4. Se
+incorporó K=5 a la revisión cartográfica debido a la convergencia de los
+codos WSS.
+
+La revisión cartográfica mostró que:
+
+- K=2 genera una regionalización robusta pero excesivamente general;
+- K=3 genera tres grandes regiones espaciales coherentes y relativamente
+  estables entre escenarios y métodos;
+- K=4 introduce una subdivisión con mayor sensibilidad a método y escenario;
+- K=5 presenta apoyo mediante WSS, pero sus subdivisiones adicionales
+  muestran menor estabilidad cartográfica.
+
+En K=3 no se observó fragmentación HAC en M0 ni M1. Las soluciones SKATER
+permanecieron espacialmente conexas.
+
+Se seleccionó un número común de macrozonas para mantener comparabilidad
+entre M0 y M1 y entre HAC-Ward y SKATER.
+
+K seleccionado:
+
+**K = 3**
+
+La selección representa un compromiso entre calidad interna, estabilidad,
+coherencia espacial, parsimonia e interpretabilidad cartográfica.
+
+Estado:
+
+**PASS**
