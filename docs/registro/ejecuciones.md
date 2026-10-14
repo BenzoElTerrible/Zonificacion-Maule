@@ -767,56 +767,87 @@ Estado:
 
 ---
 
-## Actividad 2.5 - Selección multicriterio del número de macrozonas
+## Actividad 2.6 - Comparación HAC-Ward vs SKATER
 
-Run diagnóstico:
+Run ID:
 
-`k_diagnostics_2afd76f`
+`method_comparison_k3_ac597f1`
 
 Commit productor:
 
-`2afd76f71d7986a24813b85620fdde5b48c811b1`
+`ac597f145f650f49e313850f1ad20af4b4bdf971`
 
-Se evaluaron K=2..10 integrando:
-
-- Silhouette;
-- Davies-Bouldin;
-- comportamiento de WSS;
-- tamaño de clusters;
-- singletons;
-- fragmentación espacial Rook;
-- estabilidad M0-M1 mediante ARI y NMI;
-- revisión cartográfica de las soluciones candidatas.
-
-M0 se mantuvo como escenario principal y M1 como escenario de
-sensibilidad a la incorporación de topografía.
-
-Los codos WSS fueron:
-
-- M0 HAC: K=5;
-- M0 SKATER: K=5;
-- M1 HAC: K=5;
-- M1 SKATER: K=4.
-
-La evaluación automática priorizó K=2, K=3 y K=4. K=5 también fue
-incluido en la revisión cartográfica debido a la evidencia del codo WSS.
-
-La revisión conjunta mostró que K=2 entrega la mejor separación interna,
-pero representa una zonificación demasiado general para el objetivo de
-regionalización. K=4 y K=5 añaden subdivisiones con mayor sensibilidad
-al método y al escenario.
-
-K=3 mantiene buena calidad interna, ausencia de fragmentación HAC en
-M0 y M1, elevada estabilidad frente a la incorporación de topografía
-y una estructura cartográfica interpretable y parsimoniosa.
-
-Se seleccionó un K común para mantener comparabilidad entre M0 y M1
-y entre HAC-Ward y SKATER.
-
-K seleccionado:
+Se compararon las soluciones HAC-Ward y SKATER utilizando el número
+común de macrozonas seleccionado en la Actividad 2.5:
 
 **K = 3**
 
+La comparación se realizó separadamente para M0 y M1 mediante:
+
+- Adjusted Rand Index (ARI);
+- Normalized Mutual Information (NMI);
+- coincidencia por celda después de alinear las etiquetas mediante
+  asignación óptima de Hungarian.
+
+Resultados:
+
+| Escenario | ARI | NMI | Coincidencia | Desacuerdos |
+|---|---:|---:|---:|---:|
+| M0 | 0.396741 | 0.512840 | 66.67% | 100 |
+| M1 | 0.461623 | 0.533583 | 66.33% | 101 |
+
+Los resultados muestran una concordancia parcial entre HAC-Ward y SKATER.
+
+Ambos métodos recuperan una estructura macroregional común, pero las
+fronteras y asignaciones de una proporción relevante de celdas cambian
+cuando se incorpora explícitamente la restricción de contigüidad espacial.
+
+La concordancia estructural medida mediante ARI y NMI es ligeramente
+mayor en M1 que en M0. Esta diferencia se interpreta descriptivamente y
+no como evidencia de significancia estadística.
+
+HAC-Ward se mantiene como referencia de clustering no restringido
+espacialmente, mientras SKATER permite evaluar el efecto de imponer
+regiones espacialmente contiguas.
+
 Estado:
+
+**PASS**
+
+
+---
+
+## Cierre del Objetivo Específico 2
+
+El Objetivo Específico 2 quedó compuesto por las siguientes actividades:
+
+- 2.1: análisis de redundancia y estandarización;
+- 2.2: reducción dimensional mediante PCA;
+- 2.3: clustering jerárquico HAC-Ward;
+- 2.4: regionalización espacial SKATER;
+- 2.5: selección multicriterio del número de macrozonas;
+- 2.6: comparación HAC-Ward vs SKATER.
+
+Se analizaron dos escenarios:
+
+- M0: variables climáticas;
+- M1: mismas variables climáticas más un descriptor de relieve.
+
+En ambos escenarios el PCA retuvo tres componentes principales.
+
+Se exploraron soluciones entre K=2 y K=10 y se seleccionó un número común
+de tres macrozonas:
+
+**K = 3**
+
+La selección consideró métricas internas, WSS, tamaños de cluster,
+fragmentación espacial, estabilidad frente a la incorporación de
+topografía y revisión cartográfica.
+
+La comparación final mostró que HAC-Ward y SKATER recuperan una estructura
+regional parcialmente común, aunque presentan diferencias relevantes en
+las fronteras debido a sus distintas formulaciones metodológicas.
+
+Estado OE2:
 
 **PASS**
