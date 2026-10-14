@@ -664,6 +664,18 @@ def build_long_metrics(
     ), metrics in metrics_tables.items():
         part = metrics.copy()
 
+        # La conectividad espacial se recalcula en esta actividad
+        # para HAC y SKATER usando exactamente el mismo grafo Rook.
+        # Se eliminan columnas heredadas para evitar colisiones
+        # durante el merge con la conectividad recalculada.
+        part = part.drop(
+            columns=[
+                "fragmentation_excess",
+                "disconnected_clusters",
+            ],
+            errors="ignore",
+        )
+
         part["scenario"] = scenario
 
         part["method"] = method
