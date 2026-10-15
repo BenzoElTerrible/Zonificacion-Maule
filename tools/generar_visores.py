@@ -46,6 +46,15 @@ PAGE_SKATER = "10_(act.2.4)_skater.html"
 
 PAGE_MAP = "11_(act.2.3-2.4)_mapa_clustering.html"
 
+PAGE_M1 = "12_(act.1.6-1.7)_m1_escenario.html"
+PAGE_M1_PREP = "13_(act.2.1)_m1_preprocesamiento.html"
+PAGE_M1_PCA = "14_(act.2.2)_m1_pca.html"
+PAGE_M1_HAC = "15_(act.2.3)_m1_hac.html"
+PAGE_M1_SKATER = "16_(act.2.4)_m1_skater.html"
+PAGE_K_SELECTION = "17_(act.2.5)_seleccion_k.html"
+PAGE_METHOD_COMPARISON = "18_(act.2.6)_comparacion_final.html"
+PAGE_OE2_SUMMARY = "19_oe2_resumen.html"
+
 MAP_DUAL = "mapa_comparador_hac_skater.html"
 MAP_DIFFERENCES = "mapa_diferencias_hac_skater.html"
 MAP_BOUNDARIES = "mapa_subdere_gaul.html"
@@ -113,8 +122,48 @@ NAV_ITEMS = [
     ),
     (
         PAGE_MAP,
-        "Comparacion",
+        "Comparacion M0",
         "HAC vs SKATER",
+    ),
+    (
+        PAGE_M1,
+        "Act. 1.6 y 1.7",
+        "Escenario M1",
+    ),
+    (
+        PAGE_M1_PREP,
+        "Act. 2.1 M1",
+        "Seleccion y z-score",
+    ),
+    (
+        PAGE_M1_PCA,
+        "Act. 2.2 M1",
+        "PCA",
+    ),
+    (
+        PAGE_M1_HAC,
+        "Act. 2.3 M1",
+        "HAC-Ward",
+    ),
+    (
+        PAGE_M1_SKATER,
+        "Act. 2.4 M1",
+        "SKATER",
+    ),
+    (
+        PAGE_K_SELECTION,
+        "Act. 2.5",
+        "Seleccion de K",
+    ),
+    (
+        PAGE_METHOD_COMPARISON,
+        "Act. 2.6",
+        "Comparacion final",
+    ),
+    (
+        PAGE_OE2_SUMMARY,
+        "OE2",
+        "Resumen final",
     ),
 ]
 
@@ -188,6 +237,39 @@ SKATER_GPKG = first_existing(
 )
 
 
+M1_FEATURES = first_existing(
+    "data/processed/m1/act_1_7/"
+    "m1_features_1991_2020_be2d1a3/"
+    "m1_features_1991_2020.parquet",
+)
+
+M1_SELECTED = first_existing(
+    "data/processed/m1/act_2_1/m1_standardized_edafe25/m1_selected_raw.parquet",
+)
+
+M1_STANDARDIZED = first_existing(
+    "data/processed/m1/act_2_1/m1_standardized_edafe25/m1_standardized.parquet",
+)
+
+M1_PCA_SCORES = first_existing(
+    "data/processed/m1/act_2_2/m1_pca_2b041d5/m1_pca_scores.parquet",
+)
+
+M1_HAC_TABLE = first_existing(
+    "data/processed/m1/act_2_3/m1_hac_c7e03fc/hac_labels.parquet",
+)
+
+M1_SKATER_TABLE = first_existing(
+    "data/processed/m1/act_2_4/m1_skater_a498174/skater_labels.parquet",
+)
+
+METHOD_COMPARISON_LABELS = first_existing(
+    "data/processed/oe2/act_2_6/"
+    "method_comparison_k3_ac597f1/"
+    "method_comparison_labels.parquet",
+)
+
+
 # ============================================================
 # RUNS
 # ============================================================
@@ -213,6 +295,29 @@ HAC_RUN = ROOT / "outputs/runs/oe2/act_2_3/" / "m0_hac_36a471c"
 SKATER_RUN = ROOT / "outputs/runs/oe2/act_2_4/" / "m0_skater_88370c6"
 
 
+A16_TOPO_RUN = ROOT / "outputs/runs/oe1/act_1_6/" / "topography_e2aa21f"
+
+A17_M1_RUN = ROOT / "outputs/runs/oe1/act_1_7/" / "m1_features_1991_2020_be2d1a3"
+
+M1_REDUNDANCY_RUN = ROOT / "outputs/runs/oe2/act_2_1/" / "m1_redundancy_f1b6189"
+
+M1_STANDARD_RUN = ROOT / "outputs/runs/oe2/act_2_1/" / "m1_standardized_edafe25"
+
+M1_PCA_RUN = ROOT / "outputs/runs/oe2/act_2_2/" / "m1_pca_2b041d5"
+
+M1_HAC_RUN = ROOT / "outputs/runs/oe2/act_2_3/" / "m1_hac_c7e03fc"
+
+M1_SKATER_RUN = ROOT / "outputs/runs/oe2/act_2_4/" / "m1_skater_a498174"
+
+K_SELECTION_RUN = ROOT / "outputs/runs/oe2/act_2_5/" / "k_diagnostics_2afd76f"
+
+METHOD_COMPARISON_RUN = (
+    ROOT / "outputs/runs/oe2/act_2_6/" / "method_comparison_k3_ac597f1"
+)
+
+K_SELECTION_PREVIEW_DIR = OUT / "k_selection"
+
+
 # ============================================================
 # LOGS REALES
 # ============================================================
@@ -236,6 +341,27 @@ LOGS_A14 = [
 
 LOGS_A15 = [
     ROOT / "outputs/logs/" / "act_1_5_m0_features_0832ec9.log",
+]
+
+
+LOGS_M1_PCA = [
+    ROOT / "outputs/logs/" / "act_2_2_m1_pca.log",
+]
+
+LOGS_M1_HAC = [
+    ROOT / "outputs/logs/" / "act_2_3_m1_hac.log",
+]
+
+LOGS_M1_SKATER = [
+    ROOT / "outputs/logs/" / "act_2_4_m1_skater.log",
+]
+
+LOGS_K_SELECTION = [
+    ROOT / "outputs/logs/" / "act_2_5a_k_diagnostics.log",
+]
+
+LOGS_METHOD_COMPARISON = [
+    ROOT / "outputs/logs/" / "act_2_6_method_comparison.log",
 ]
 
 
@@ -1149,6 +1275,315 @@ body.sidebar-collapsed .sidebar-toggle {
     }
 }
 
+
+/* ==========================================================
+   ESTRUCTURA NARRATIVA Y DIAGRAMA METODOLOGICO
+   ========================================================== */
+
+.hero {
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    background:
+        linear-gradient(
+            145deg,
+            #161b22,
+            #0d1117
+        );
+}
+
+.hero h1 {
+    margin-bottom: 8px;
+}
+
+.hero p {
+    max-width: 1050px;
+    margin-bottom: 0;
+    color: #c9d1d9;
+    line-height: 1.65;
+}
+
+.activity-story {
+    margin: 16px 0 26px;
+    padding: 18px;
+    background: #11161d;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+}
+
+.activity-question {
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    border-left: 4px solid #58a6ff;
+    background: #161b22;
+    border-radius: 6px;
+    line-height: 1.55;
+}
+
+.activity-question strong {
+    color: #f0f6fc;
+}
+
+.story-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(
+            3,
+            minmax(220px, 1fr)
+        );
+    gap: 12px;
+}
+
+.story-card {
+    min-height: 150px;
+    padding: 14px 15px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+}
+
+.story-card strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #f0f6fc;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.story-card p {
+    margin: 0;
+    color: #c9d1d9;
+    line-height: 1.55;
+    font-size: 13px;
+}
+
+.stage {
+    margin: 30px 0 14px;
+    padding-top: 6px;
+}
+
+.stage > h2 {
+    margin-top: 0;
+}
+
+.stage-intro {
+    max-width: 1100px;
+    margin: -2px 0 16px;
+    color: #8b949e;
+    line-height: 1.6;
+}
+
+.result-banner {
+    padding: 16px 18px;
+    margin: 16px 0;
+    background: #122117;
+    border: 1px solid #2ea043;
+    border-radius: 8px;
+    line-height: 1.6;
+}
+
+.result-banner strong {
+    color: #7ee787;
+}
+
+details.evidence {
+    margin: 12px 0;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    background: #11161d;
+    overflow: hidden;
+}
+
+details.evidence > summary {
+    padding: 13px 15px;
+    cursor: pointer;
+    color: #c9d1d9;
+    font-weight: 600;
+    background: #161b22;
+}
+
+details.evidence > summary:hover {
+    background: #21262d;
+}
+
+.evidence-body {
+    padding: 15px;
+}
+
+.evidence-body h3:first-child {
+    margin-top: 0;
+}
+
+.methodology {
+    width: min(980px, 100%);
+    margin: 20px auto 30px;
+    padding: 24px;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    background: #0b1016;
+}
+
+.method-node {
+    display: block;
+    width: min(430px, 100%);
+    margin: 0 auto;
+    padding: 12px 16px;
+    color: #e6edf3;
+    text-decoration: none;
+    text-align: center;
+    background: #161b22;
+    border: 1px solid #6e7681;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
+.method-node:hover {
+    border-color: #58a6ff;
+    background: #1b222c;
+}
+
+.method-node strong {
+    display: block;
+    color: #f0f6fc;
+    font-size: 14px;
+}
+
+.method-node span {
+    display: block;
+    margin-top: 3px;
+    color: #8b949e;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.method-node.sensitivity {
+    border-style: dashed;
+    border-color: #d29922;
+}
+
+.method-node.selected {
+    border-color: #3fb950;
+}
+
+.method-arrow {
+    text-align: center;
+    color: #8b949e;
+    font-size: 20px;
+    line-height: 30px;
+}
+
+.method-branch {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 34px;
+    align-items: stretch;
+    margin: 6px 0;
+}
+
+.method-branch .method-node {
+    width: 100%;
+    height: 100%;
+}
+
+.branch-join {
+    text-align: center;
+    color: #8b949e;
+    letter-spacing: 5em;
+    overflow: hidden;
+    height: 25px;
+    line-height: 25px;
+}
+
+.method-caption {
+    margin: 16px auto 0;
+    max-width: 760px;
+    color: #8b949e;
+    font-size: 12px;
+    line-height: 1.55;
+    text-align: center;
+}
+
+.artifact-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(240px, 1fr)
+        );
+    gap: 12px;
+}
+
+.artifact-card {
+    padding: 14px 15px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+}
+
+.artifact-card code {
+    color: #79c0ff;
+    font-weight: 700;
+}
+
+.artifact-card p {
+    margin: 7px 0 0;
+    color: #8b949e;
+    line-height: 1.5;
+    font-size: 13px;
+}
+
+.timeline-explainer {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.timeline-explainer .domain-box strong {
+    font-size: 22px;
+}
+
+.subactivity {
+    margin: 28px 0 36px;
+    padding: 20px;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    background: #0b1016;
+}
+
+.subactivity > h2 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+.file-purpose {
+    margin: 8px 0 14px;
+    color: #8b949e;
+    line-height: 1.55;
+}
+
+@media (max-width: 1050px) {
+    .story-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .method-branch {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .branch-join {
+        letter-spacing: 0;
+    }
+
+    .timeline-explainer {
+        grid-template-columns: 1fr;
+    }
+}
+
 """
 
 
@@ -1934,26 +2369,69 @@ def render_run_files(
     parts: list[str] = []
 
     for index, path in enumerate(sorted(run_dir.glob("*.csv"))):
+        preview = csv_preview(
+            path,
+            f"{prefix}_csv_{index}",
+        )
+
         parts.append(
             f"""
-<h3>
-{escape(path.name)}
-</h3>
+<details class="evidence">
+<summary>
+CSV: {escape(path.name)}
+</summary>
+<div class="evidence-body">
+<p class="file-purpose">
+Tabla estructurada producida por el run.
+Se mantiene colapsada para que la evidencia tecnica
+no interrumpa la lectura principal de la actividad.
+</p>
+{preview}
+</div>
+</details>
 """
         )
 
-        parts.append(
-            csv_preview(
-                path,
-                (f"{prefix}_csv_{index}"),
-            )
-        )
-
     for path in sorted(run_dir.glob("*.json")):
-        parts.append(render_json(path))
+        rendered = render_json(path)
+
+        if rendered:
+            parts.append(
+                f"""
+<details class="evidence">
+<summary>
+JSON: {escape(path.name)}
+</summary>
+<div class="evidence-body">
+<p class="file-purpose">
+Registro estructurado de parametros, QA,
+procedencia o artefactos del run.
+</p>
+{rendered}
+</div>
+</details>
+"""
+            )
 
     for path in sorted(run_dir.glob("*.md")):
-        parts.append(render_text(path))
+        rendered = render_text(path)
+
+        if rendered:
+            parts.append(
+                f"""
+<details class="evidence">
+<summary>
+Documento: {escape(path.name)}
+</summary>
+<div class="evidence-body">
+<p class="file-purpose">
+Resumen narrativo generado por la actividad.
+</p>
+{rendered}
+</div>
+</details>
+"""
+            )
 
     if not parts:
         return """
@@ -1964,11 +2442,6 @@ o reportes en la raiz del run.
 """
 
     return "\n".join(parts)
-
-
-# ============================================================
-# MESES A1.2
-# ============================================================
 
 
 def render_month_links(
@@ -3244,270 +3717,582 @@ def generate_difference_map() -> Path | None:
 
 
 # ============================================================
+# NARRATIVA DEL EXPLORADOR
+# ============================================================
+
+
+def activity_story(
+    question: str,
+    purpose: str,
+    inputs: str,
+    process: str,
+    outputs: str,
+    next_step: str,
+) -> str:
+    return f"""
+<div class="activity-story">
+
+<div class="activity-question">
+<strong>Pregunta de esta actividad:</strong>
+{question}
+</div>
+
+<div class="story-grid">
+
+<div class="story-card">
+<strong>Por que se hace</strong>
+<p>{purpose}</p>
+</div>
+
+<div class="story-card">
+<strong>Entrada</strong>
+<p>{inputs}</p>
+</div>
+
+<div class="story-card">
+<strong>Que se hace</strong>
+<p>{process}</p>
+</div>
+
+<div class="story-card">
+<strong>Salida</strong>
+<p>{outputs}</p>
+</div>
+
+<div class="story-card">
+<strong>Control principal</strong>
+<p>
+La actividad debe producir artefactos trazables,
+sin missing o inconsistencias no explicadas
+cuando el contrato metodologico asi lo exige.
+</p>
+</div>
+
+<div class="story-card">
+<strong>Que habilita despues</strong>
+<p>{next_step}</p>
+</div>
+
+</div>
+</div>
+"""
+
+
+def evidence_block(
+    title: str,
+    description: str,
+    content: str,
+    open_by_default: bool = False,
+) -> str:
+    open_attribute = " open" if open_by_default else ""
+
+    return f"""
+<details class="evidence"{open_attribute}>
+<summary>{title}</summary>
+<div class="evidence-body">
+<p class="file-purpose">
+{description}
+</p>
+{content}
+</div>
+</details>
+"""
+
+
+def find_run_file(
+    run_dir: Path,
+    patterns: tuple[str, ...],
+) -> Path | None:
+    if not run_dir.exists():
+        return None
+
+    for pattern in patterns:
+        matches = sorted(run_dir.glob(pattern))
+
+        if matches:
+            return matches[0]
+
+    return None
+
+
+def optional_csv(
+    path: Path | None,
+    table_id: str,
+) -> str:
+    if path is None:
+        return """
+<div class="note warning">
+El archivo no fue localizado automaticamente.
+La actividad puede seguir consultandose mediante
+sus restantes artefactos y logs.
+</div>
+"""
+
+    return csv_preview(
+        path,
+        table_id,
+    )
+
+
+def distributed_parquet_preview(
+    path: Path,
+    table_id: str,
+    row_groups: int = 5,
+    rows_per_group: int = 4,
+) -> str:
+    if not path.exists():
+        return missing_block(path)
+
+    parquet = pq.ParquetFile(path)
+
+    n_groups = parquet.num_row_groups
+
+    if n_groups == 0:
+        return """
+<div class="note">
+El Parquet existe pero no contiene row groups.
+</div>
+"""
+
+    count = min(
+        row_groups,
+        n_groups,
+    )
+
+    indices = sorted(
+        {
+            round(value)
+            for value in np.linspace(
+                0,
+                n_groups - 1,
+                num=count,
+            )
+        }
+    )
+
+    schema_columns = list(parquet.schema.names)
+
+    preferred = [
+        "date",
+        "pixel_id",
+        "temperature_2m",
+        "temperature_mean_c",
+        "temperature_min_c",
+        "temperature_max_c",
+        "total_precipitation_sum",
+        "precipitation_mm_day",
+        "net_solar_radiation_mj_m2_day",
+        "vpd_from_daily_mean_kpa",
+    ]
+
+    selected_columns = [column for column in preferred if column in schema_columns]
+
+    if len(selected_columns) < 3:
+        selected_columns = schema_columns[:8]
+
+    frames = []
+
+    for group_index in indices:
+        frame = (
+            parquet.read_row_group(
+                group_index,
+                columns=selected_columns,
+            )
+            .to_pandas()
+            .head(rows_per_group)
+        )
+
+        frame.insert(
+            0,
+            "_row_group",
+            group_index,
+        )
+
+        frames.append(frame)
+
+    sample = pd.concat(
+        frames,
+        ignore_index=True,
+    )
+
+    return dataframe_block(
+        df=sample,
+        table_id=table_id,
+        path=path,
+        total_rows=parquet.metadata.num_rows,
+        total_cols=len(schema_columns),
+        description=(
+            "Muestra distribuida a lo largo de distintos row groups "
+            "del Parquet. Sirve para inspeccionar registros de varias "
+            "zonas temporales del archivo sin cargar los 3.287.400 "
+            "registros completos en el navegador. No reemplaza el QA."
+        ),
+    )
+
+
+def methodology_diagram() -> str:
+    return f"""
+<div class="methodology">
+
+<a class="method-node" href="{PAGE_GRID}">
+<strong>OE1 - Actividad 1.1</strong>
+<span>Unidad espacial canonica ERA5-Land + SUBDERE + Rook</span>
+</a>
+
+<div class="method-arrow">↓</div>
+
+<a class="method-node" href="{PAGE_RAW}">
+<strong>OE1 - Actividad 1.2</strong>
+<span>Piloto ERA5-Land, disponibilidad y QA</span>
+</a>
+
+<div class="method-arrow">↓</div>
+
+<a class="method-node" href="{PAGE_RAW}">
+<strong>OE1 - Actividad 1.3</strong>
+<span>Extraccion reproducible ERA5-Land 1991-2020</span>
+</a>
+
+<div class="method-arrow">↓</div>
+
+<a class="method-node" href="{PAGE_PROCESSED}">
+<strong>OE1 - Actividad 1.4</strong>
+<span>Transformaciones fisicas y control de calidad</span>
+</a>
+
+<div class="method-arrow">↓</div>
+
+<div class="method-branch">
+
+<a class="method-node" href="{PAGE_FEATURES}">
+<strong>OE1 - Actividad 1.5</strong>
+<span>Caracteristicas climatologicas resumidas por celda</span>
+</a>
+
+<a class="method-node sensitivity" href="{PAGE_M1}">
+<strong>OE1 - Actividad 1.6</strong>
+<span>Caracterizacion topografica y evaluacion de fuente DEM</span>
+</a>
+
+</div>
+
+<div class="branch-join">↘ ↙</div>
+
+<a class="method-node" href="{PAGE_M1}">
+<strong>OE1 - Actividad 1.7</strong>
+<span>Construccion de escenarios analiticos M0 y M1</span>
+</a>
+
+<div class="method-arrow">↓</div>
+
+<a class="method-node" href="{PAGE_REDUNDANCY}">
+<strong>OE2 - Actividad 2.1</strong>
+<span>Redundancia, seleccion de variables y estandarizacion</span>
+</a>
+
+<div class="method-arrow">↓</div>
+
+<a class="method-node" href="{PAGE_PCA}">
+<strong>OE2 - Actividad 2.2</strong>
+<span>Reduccion dimensional mediante PCA</span>
+</a>
+
+<div class="method-arrow">↓</div>
+
+<div class="method-branch">
+
+<a class="method-node" href="{PAGE_HAC}">
+<strong>OE2 - Actividad 2.3</strong>
+<span>HAC-Ward sin restriccion geografica</span>
+</a>
+
+<a class="method-node" href="{PAGE_SKATER}">
+<strong>OE2 - Actividad 2.4</strong>
+<span>SKATER con contigüidad espacial Rook</span>
+</a>
+
+</div>
+
+<div class="branch-join">↘ ↙</div>
+
+<a class="method-node selected" href="{PAGE_K_SELECTION}">
+<strong>OE2 - Actividad 2.5</strong>
+<span>Exploracion K=2..10 y seleccion multicriterio de K=3</span>
+</a>
+
+<div class="method-arrow">↓</div>
+
+<a class="method-node selected" href="{PAGE_METHOD_COMPARISON}">
+<strong>OE2 - Actividad 2.6</strong>
+<span>Comparacion formal HAC-Ward vs SKATER</span>
+</a>
+
+<p class="method-caption">
+La rama con borde discontinuo representa el analisis topografico
+que alimenta M1 como escenario de sensibilidad. M0 continua siendo
+el escenario climatico principal.
+</p>
+
+</div>
+"""
+
+
+def glossary_block() -> str:
+    return """
+<div class="artifact-grid">
+
+<div class="artifact-card">
+<code>Parquet</code>
+<p>
+Formato columnar binario usado para datasets grandes.
+Ocupa menos espacio que CSV y permite leer solo columnas
+o bloques necesarios sin cargar todo el archivo.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>CSV</code>
+<p>
+Tabla de texto legible. Se usa principalmente para metricas,
+QA y resultados pequenos que conviene inspeccionar directamente.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>GeoPackage (.gpkg)</code>
+<p>
+Archivo geoespacial que conserva geometria y atributos.
+Permite abrir las celdas y sus resultados en QGIS u otros SIG.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>JSON</code>
+<p>
+Registro estructurado para metadata, parametros, procedencia,
+QA y manifest de una ejecucion. Es una ficha tecnica legible
+por programas y tambien por personas.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>report.md</code>
+<p>
+Resumen narrativo en Markdown del run: que se ejecuto,
+con que datos, que controles se realizaron y cual fue el resultado.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>log de terminal</code>
+<p>
+Transcripcion de la salida real del programa durante una ejecucion.
+Sirve para auditar QA, mensajes, errores y el orden exacto
+de lo que ocurrio.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>metadata.json</code>
+<p>
+Ficha estructurada del run: fuentes, parametros, fecha,
+commit Git, QA y resultados principales.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>manifest.json</code>
+<p>
+Inventario de artefactos producidos por el run.
+Indica donde quedaron datasets, figuras, reportes y otros outputs.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>uv</code>
+<p>
+Gestiona el entorno Python y ejecuta comandos con las dependencias
+del proyecto reproduciblemente.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>ruff</code>
+<p>
+Revisa y formatea el codigo Python. Detecta errores de estilo
+y varios problemas antes de ejecutar el pipeline.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>Git commit / tag</code>
+<p>
+Congela versiones del codigo. El commit identifica exactamente
+que codigo produjo un run y el tag marca hitos metodologicos validados.
+</p>
+</div>
+
+<div class="artifact-card">
+<code>run</code>
+<p>
+Una ejecucion concreta del pipeline asociada a un codigo,
+entradas, parametros y artefactos de salida identificables.
+</p>
+</div>
+
+</div>
+"""
+
+
+# ============================================================
 # INDICE
 # ============================================================
 
 
 def build_index_page() -> None:
     body = f"""
+<div class="hero">
+
 <h1>
-Explorador del pipeline
+Explorador reproducible de la zonificacion climatica del Maule
 </h1>
 
-<div class="note">
+<p>
+Este sitio reconstruye la historia completa del pipeline de la memoria:
+como se define primero una unidad espacial comun, como se verifica y
+extrae ERA5-Land, como los millones de registros diarios se convierten
+en descriptores climatologicos por celda y, finalmente, como esas
+representaciones se utilizan para comparar HAC-Ward y SKATER.
+Cada actividad separa la pregunta metodologica, la entrada, la operacion,
+el resultado principal y la evidencia tecnica que permite auditarlo.
+</p>
 
-Esta interfaz permite seguir
-la transformacion real de los datos
-desde la grilla espacial hasta
-HAC-Ward y SKATER.
-
-Los Parquet, CSV, JSON, GeoPackage,
-logs y figuras originales no se modifican.
-
-</div>
-
-<h2>
-Flujo de trabajo
-</h2>
-
-<div class="flow">
-
-<a
-class="flow-node"
-href="{PAGE_GRID}"
->
-
-<strong>
-Act. 1.1: Grilla espacial
-</strong>
-
-<span>
-353 celdas de soporte,
-302 celdas de analisis
-</span>
-
-</a>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<a
-class="flow-node"
-href="{PAGE_RAW}"
->
-
-<strong>
-Act. 1.2 y 1.3: ERA5-Land
-</strong>
-
-<span>
-302 celdas espaciales,
-300 celdas climaticas,
-3.287.400 observaciones diarias
-</span>
-
-</a>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<a
-class="flow-node"
-href="{PAGE_PROCESSED}"
->
-
-<strong>
-Act. 1.4: Preprocesamiento
-</strong>
-
-<span>
-conversiones fisicas,
-variables derivadas y QA
-</span>
-
-</a>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<a
-class="flow-node"
-href="{PAGE_FEATURES}"
->
-
-<strong>
-Act. 1.5: Matriz climatologica M0
-</strong>
-
-<span>
-300 celdas,
-15 descriptores climaticos
-</span>
-
-</a>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<a
-class="flow-node"
-href="{PAGE_REDUNDANCY}"
->
-
-<strong>
-Act. 2.1: Redundancia
-</strong>
-
-<span>
-diagnostico de correlaciones
-y seleccion de variables
-</span>
-
-</a>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<a
-class="flow-node"
-href="{PAGE_SELECTED}"
->
-
-<strong>
-Act. 2.1: 7 variables
-</strong>
-
-<span>
-matriz climatica seleccionada
-en unidades fisicas
-</span>
-
-</a>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<a
-class="flow-node"
-href="{PAGE_ZSCORE}"
->
-
-<strong>
-Act. 2.1: Estandarizacion
-</strong>
-
-<span>
-z-score
-</span>
-
-</a>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<a
-class="flow-node"
-href="{PAGE_PCA}"
->
-
-<strong>
-Act. 2.2: PCA
-</strong>
-
-<span>
-PC1, PC2 y PC3,
-95.31 % de varianza acumulada
-</span>
-
-</a>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<div class="flow-branch">
-
-<a
-class="flow-node"
-href="{PAGE_HAC}"
->
-
-<strong>
-Act. 2.3: HAC-Ward
-</strong>
-
-<span>
-clustering no restringido,
-K de 2 a 10
-</span>
-
-</a>
-
-<a
-class="flow-node"
-href="{PAGE_SKATER}"
->
-
-<strong>
-Act. 2.4: SKATER
-</strong>
-
-<span>
-regionalizacion con vecindad Rook,
-K de 2 a 10
-</span>
-
-</a>
-
-</div>
-
-<div class="flow-arrow">
-↓
-</div>
-
-<a
-class="flow-node"
-href="{PAGE_MAP}"
->
-
-<strong>
-Comparacion espacial
-</strong>
-
-<span>
-HAC, SKATER, Rook
-y diferencias por K
-</span>
-
-</a>
+<p>
+El objetivo del explorador no es reemplazar los archivos del proyecto,
+sino hacerlos legibles. Las tablas, mapas, metricas y QA mostrados aqui
+se generan a partir de los Parquet, CSV, GeoPackage, JSON, reportes,
+figuras y logs realmente almacenados por el pipeline.
+</p>
 
 </div>
 
 <h2>
-Dominio espacial
+Mapa metodologico OE1 y OE2
 </h2>
 
-{spatial_overview_block()}
+<p class="stage-intro">
+El diagrama replica la logica del plan metodologico: primero se construye
+la base climatica y geoespacial, luego se generan M0 y M1, y finalmente
+se comparan dos estrategias de clustering bajo un K comun.
+</p>
+
+{methodology_diagram()}
+
+<h2>
+Como leer cada actividad
+</h2>
+
+<div class="story-grid">
+
+<div class="story-card">
+<strong>1. Pregunta</strong>
+<p>
+Que incertidumbre o problema tecnico resuelve esta etapa.
+</p>
+</div>
+
+<div class="story-card">
+<strong>2. Entrada</strong>
+<p>
+Que dataset o resultado validado recibe desde la etapa anterior.
+</p>
+</div>
+
+<div class="story-card">
+<strong>3. Transformacion</strong>
+<p>
+Que calculo, filtro, algoritmo o control se aplica.
+</p>
+</div>
+
+<div class="story-card">
+<strong>4. Resultado</strong>
+<p>
+Que cambia realmente en los datos y cual es el artefacto principal.
+</p>
+</div>
+
+<div class="story-card">
+<strong>5. QA</strong>
+<p>
+Que comprobaciones permiten saber que la etapa termino correctamente.
+</p>
+</div>
+
+<div class="story-card">
+<strong>6. Siguiente etapa</strong>
+<p>
+Por que esta salida es necesaria para continuar el pipeline.
+</p>
+</div>
+
+</div>
+
+<h2>
+Glosario tecnico del proyecto
+</h2>
+
+<p class="stage-intro">
+Estos archivos y herramientas aparecen repetidamente en las paginas.
+La idea es que puedas distinguir rapidamente datos, evidencia,
+documentacion y herramientas de reproducibilidad.
+</p>
+
+{glossary_block()}
+
+<h2>
+Estado actual
+</h2>
+
+<div class="metrics">
+
+<div class="metric">
+<strong>300</strong>
+<small>celdas del dominio climatico final</small>
+</div>
+
+<div class="metric">
+<strong>1991-2020</strong>
+<small>baseline climatologico principal</small>
+</div>
+
+<div class="metric">
+<strong>M0 / M1</strong>
+<small>clima principal y sensibilidad topografica</small>
+</div>
+
+<div class="metric">
+<strong>K = 3</strong>
+<small>numero comun de macrozonas seleccionado</small>
+</div>
+
+<div class="metric">
+<strong>Act. 2.6 PASS</strong>
+<small>comparacion HAC-Ward vs SKATER ejecutada</small>
+</div>
+
+</div>
 """
 
     write_page(
         PAGE_INDEX,
-        "Zonificacion Maule",
+        "Zonificacion climatica del Maule",
         body,
-        ("Explorador visual de datos y resultados"),
+        (
+            "Explorador narrativo, reproducible y conectado "
+            "a los artefactos reales del pipeline"
+        ),
     )
-
-
-# ============================================================
-# ACT. 1.1
-# ============================================================
 
 
 def build_grid_page() -> None:
@@ -3518,30 +4303,65 @@ def build_grid_page() -> None:
 
     body = f"""
 <h1>
-Act. 1.1: Grilla espacial ERA5-Land
+Act. 1.1: Definicion de la unidad espacial canonica
 </h1>
 
-<div class="note">
+{
+        activity_story(
+            question=(
+                "¿Sobre que unidades espaciales se compararan todas las "
+                "variables climaticas, topograficas y resultados posteriores?"
+            ),
+            purpose=(
+                "Antes de extraer clima es necesario fijar una grilla unica. "
+                "Si la geometria cambia entre etapas, los datos dejan de ser "
+                "comparables celda a celda."
+            ),
+            inputs=(
+                "Limite administrativo SUBDERE de la Region del Maule y "
+                "proyeccion nativa ERA5-Land de 0.1 grados."
+            ),
+            process=(
+                "Se reconstruye la grilla nativa ERA5-Land, se identifican "
+                "las celdas que intersectan Maule y luego se conserva como "
+                "dominio de analisis la celda cuyo centro nativo cae dentro "
+                "del limite regional. Cada celda recibe un pixel_id estable."
+            ),
+            outputs=(
+                "Grilla espacial reproducible con geometria completa de las "
+                "celdas ERA5-Land, coordenadas, pixel_id y vecindad espacial."
+            ),
+            next_step=(
+                "Act. 1.2 usa exactamente estas celdas para preguntar cuales "
+                "tienen cobertura climatica ERA5-Land consistente."
+            ),
+        )
+    }
 
-La grilla utiliza la geometria nativa
-de ERA5-Land y conserva un identificador
-estable <code>pixel_id</code>.
-
-El criterio final utiliza el centro
-del pixel ERA5-Land respecto del
-limite administrativo de Maule.
-
-</div>
-
-<h2>
-Construccion del dominio espacial
-</h2>
+<div class="stage">
+<h2>1.1.1 Del soporte espacial al dominio de analisis</h2>
+<p class="stage-intro">
+La primera cifra corresponde a todas las celdas nativas que tocan Maule.
+La segunda aplica la regla espacial elegida para evitar recortar celdas
+y mantener interoperabilidad con ERA5-Land.
+</p>
 
 {spatial_grid_block()}
+</div>
 
-<h2>
-Dataset almacenado
-</h2>
+<div class="result-banner">
+<strong>Resultado principal:</strong>
+la actividad fija una llave espacial comun.
+Desde este punto, <code>pixel_id</code> permite seguir la misma celda
+a traves de clima, topografia, PCA y clustering.
+</div>
+
+<div class="stage">
+<h2>1.1.2 Dataset espacial canonico</h2>
+<p class="stage-intro">
+Esta tabla es el contrato geoespacial del proyecto.
+La geometria se oculta en la vista tabular, pero permanece en el archivo.
+</p>
 
 {
         dataset_preview(
@@ -3549,12 +4369,17 @@ Dataset almacenado
             "grid_table",
         )
     }
+</div>
 
-<h2>
-Figura
-</h2>
+<div class="stage">
+<h2>1.1.3 Inspeccion cartografica</h2>
+<p class="stage-intro">
+La figura y los mapas permiten comprobar que la grilla conserva la forma
+nativa de ERA5-Land y que el filtro territorial se aplica sobre Maule.
+</p>
 
 {gallery(A11_RUN / "figures")}
+</div>
 """
 
     original_map = first_existing(
@@ -3564,88 +4389,48 @@ Figura
 
     if original_map.exists():
         body += f"""
-<h2>
-Mapa original de Act. 1.1
-</h2>
-
+{
+            evidence_block(
+                "Abrir mapa interactivo original de Act. 1.1",
+                (
+                    "Mapa Folium generado por la actividad. "
+                    "Permite inspeccionar pixel_id y geometria espacial."
+                ),
+                f'''
 <iframe
 class="map-frame"
 src="{escape(relative_url(original_map))}"
 >
 </iframe>
+''',
+            )
+        }
 """
 
-    body += """
-<h2>
-SUBDERE 2023 y FAO GAUL
-</h2>
-
-<div class="note">
-
-La fuente final del limite administrativo
-es SUBDERE.
-
-FAO GAUL corresponde a una fuente
-administrativa global utilizada durante
-el prototipo y disponible como referencia.
-
-La comparacion se genera solamente
-si ambos archivos existen actualmente
-en el repositorio.
-
-</div>
-"""
-
-    if boundary_map is None:
-        body += """
+    boundary_content = """
 <div class="note warning">
-
-No se encontro suficiente informacion
-para construir automaticamente
-el comparador de limites.
-
-SUBDERE o GAUL puede no estar disponible
-actualmente como archivo local.
-
+No se encontro suficiente informacion local
+para construir automaticamente el comparador SUBDERE vs GAUL.
 </div>
 """
 
-    else:
-        body += f"""
+    if boundary_map is not None:
+        boundary_content = f"""
 <div class="metrics">
-
 <div class="metric">
-
-<strong>
-SUBDERE
-</strong>
-
-<small>
-{escape(boundary_info["subdere"])}
-</small>
-
+<strong>SUBDERE</strong>
+<small>{escape(boundary_info["subdere"])}</small>
 </div>
-
 <div class="metric">
-
-<strong>
-{
+<strong>{
             (
                 boundary_info["difference_cells"]
                 if boundary_info["difference_cells"] is not None
                 else "N/D"
             )
-        }
-</strong>
-
-<small>
-celdas del grid almacenado
-con clasificacion diferente
-entre limites
-</small>
-
+        }</strong>
+<small>celdas con clasificacion territorial distinta entre limites</small>
 </div>
-
 </div>
 
 <iframe
@@ -3655,742 +4440,956 @@ src="{escape(boundary_map.name)}"
 </iframe>
 """
 
-        if boundary_info["gaul"] is None:
-            body += """
-<div class="note warning">
+    body += evidence_block(
+        "Evidencia secundaria: SUBDERE vs FAO GAUL",
+        (
+            "SUBDERE es el limite final del pipeline. GAUL se conserva "
+            "solo como referencia del prototipo y para documentar "
+            "el efecto que puede tener cambiar el limite administrativo."
+        ),
+        boundary_content,
+    )
 
-Se encontro SUBDERE,
-pero no se encontro
-un archivo GAUL local.
-
-Por eso el mapa muestra
-SUBDERE y la grilla,
-pero no la comparacion completa.
-
+    body += evidence_block(
+        "Trazabilidad de Act. 1.1",
+        (
+            "No existe un log persistido especifico de esta actividad. "
+            "La evidencia corresponde al dataset espacial, figuras, "
+            "mapas y versionado Git."
+        ),
+        """
+<div class="note">
+No se fabrica un log retroactivo cuando no fue persistido
+en el momento de la ejecucion.
 </div>
-"""
-
-    body += """
-<h2>
-Log de terminal
-</h2>
-
-<div class="note warning">
-
-No existe un log persistido
-especifico de Act. 1.1.
-
-La evidencia disponible corresponde
-al dataset espacial, figura,
-mapa interactivo y versionado Git.
-
-</div>
-"""
+""",
+    )
 
     write_page(
         PAGE_GRID,
-        "Act. 1.1: Grilla ERA5-Land",
+        "Act. 1.1: Unidad espacial canonica",
         body,
-        ("Definicion del dominio espacial canonico"),
+        ("Definir una grilla comun antes de incorporar informacion climatica"),
     )
 
 
-# ============================================================
-# ACT. 1.2 Y 1.3
-# ============================================================
-
-
 def build_raw_page() -> None:
+    baseline_qa = find_run_file(
+        A13_RUN,
+        (
+            "*baseline*qa*.csv",
+            "*qa*baseline*.csv",
+            "*qa*.csv",
+        ),
+    )
+
+    yearly_summary = find_run_file(
+        A13_RUN,
+        (
+            "*yearly*summary*.csv",
+            "*annual*summary*.csv",
+            "*year*.csv",
+        ),
+    )
+
     body = f"""
 <h1>
-Act. 1.2 y 1.3: ERA5-Land RAW
+Act. 1.2 y 1.3: Validacion y extraccion ERA5-Land
 </h1>
 
-<div class="note">
-
-Estas dos actividades cumplen funciones distintas.
-
-Act. 1.2 valida la disponibilidad de ERA5-Land
-sobre las 302 celdas espaciales definidas
-en Act. 1.1.
-
-Act. 1.3 utiliza el dominio climatico resultante
-para realizar la extraccion productiva 1991-2020.
-
+<div class="hero">
+<p>
+Estas actividades forman una secuencia, pero responden preguntas
+diferentes. Act. 1.2 es un piloto de riesgo: comprueba si la grilla
+espacial realmente tiene datos climaticos utilizables. Act. 1.3 toma
+el dominio que sobrevivio ese control y realiza la extraccion
+climatologica completa 1991-2020.
+</p>
 </div>
 
-<h2>
-Act. 1.2: piloto, QA y dominio climatico
-</h2>
+<section class="subactivity">
 
-{climate_domain_block()}
-
-<h3>
-QA anual 2024
-</h3>
+<h2>Act. 1.2: Piloto, disponibilidad y dominio climatico</h2>
 
 {
-        render_run_files(
-            A12_RUN,
-            "a12",
+        activity_story(
+            question=(
+                "¿Las 302 celdas espaciales definidas en Act. 1.1 "
+                "tienen cobertura ERA5-Land suficientemente completa "
+                "para construir series climaticas?"
+            ),
+            purpose=(
+                "Detectar celdas sin datos, problemas de bandas, unidades "
+                "o estructura antes de escalar una extraccion de treinta años."
+            ),
+            inputs=(
+                "Las 302 celdas de Act. 1.1, nueve bandas candidatas "
+                "ERA5-Land y el año completo 2024 como piloto."
+            ),
+            process=(
+                "Se diagnostica disponibilidad espacial y temporal. Dos celdas "
+                "presentan ausencia persistente y se excluyen sin imputacion. "
+                "Luego se ejecuta 2024 completo sobre las 300 celdas restantes "
+                "y se valida mes a mes."
+            ),
+            outputs=(
+                "Dominio climatico final de 300 celdas y un dataset piloto "
+                "de 366 dias por celda, con QA anual y mensual."
+            ),
+            next_step=(
+                "Act. 1.3 hereda exactamente estas 300 celdas. El dominio "
+                "ya no se redefine durante la extraccion 1991-2020."
+            ),
         )
     }
 
-<h3>
-Archivos mensuales de QA
-</h3>
+<h3>1.2.1 Como se pasa de 302 a 300 celdas</h3>
 
-{render_month_links(A12_RUN / "months")}
+{climate_domain_block()}
 
-<h3>
-Logs reales de Act. 1.2
-</h3>
+<div class="result-banner">
+<strong>Lectura:</strong>
+las dos celdas se excluyen porque no tienen una serie ERA5-Land
+utilizable de forma persistente. No se rellenan artificialmente.
+El resultado no es "302 menos 2 porque si", sino la definicion
+del dominio climatico que se utilizara en todo el pipeline.
+</div>
 
-{render_logs(LOGS_A12)}
-
-<h2>
-Act. 1.3: extraccion ERA5-Land 1991-2020
-</h2>
+<h3>1.2.2 Prueba anual 2024</h3>
 
 <div class="metrics">
-
 <div class="metric">
 <strong>300</strong>
-<small>
-celdas climaticas
-</small>
+<small>celdas validadas</small>
+</div>
+<div class="metric">
+<strong>366</strong>
+<small>dias de 2024 por celda</small>
+</div>
+<div class="metric">
+<strong>109.800</strong>
+<small>filas esperadas y obtenidas</small>
+</div>
+<div class="metric">
+<strong>0</strong>
+<small>duplicados</small>
+</div>
+<div class="metric">
+<strong>0</strong>
+<small>valores faltantes en el dominio final</small>
+</div>
 </div>
 
+<p class="stage-intro">
+<code>annual_qa.csv</code> resume cada banda sobre todas las observaciones
+del piloto. Por ejemplo, <code>n_values=109800</code> corresponde
+a 300 celdas por 366 dias. Los archivos de missing responden una
+pregunta distinta: localizan espacial o temporalmente las ausencias
+que motivaron el filtro previo.
+</p>
+
+{
+        optional_csv(
+            find_run_file(
+                A12_RUN,
+                ("annual_qa.csv",),
+            ),
+            "a12_annual_qa_story",
+        )
+    }
+
+{
+        evidence_block(
+            "1.2.3 Evidencia detallada del piloto",
+            (
+                "Aqui quedan los diagnosticos secundarios, metadata, "
+                "manifest, reportes, archivos mensuales y logs. "
+                "Se mantienen colapsados porque sirven para auditoria "
+                "y no son la conclusion principal de la actividad."
+            ),
+            (
+                render_run_files(
+                    A12_RUN,
+                    "a12_story",
+                )
+                + "<h3>QA mensual</h3>"
+                + render_month_links(A12_RUN / "months")
+                + "<h3>Logs de ejecucion</h3>"
+                + render_logs(LOGS_A12)
+            ),
+        )
+    }
+
+</section>
+
+<section class="subactivity">
+
+<h2>Act. 1.3: Extraccion reproducible 1991-2020</h2>
+
+{
+        activity_story(
+            question=(
+                "¿Se puede construir para las 300 celdas una serie diaria "
+                "completa y consistente durante todo el baseline 1991-2020?"
+            ),
+            purpose=(
+                "Construir la base temporal de treinta años que posteriormente "
+                "se resumira en normales y descriptores climatologicos por celda."
+            ),
+            inputs=(
+                "Dominio climatico fijo de 300 celdas, bandas ERA5-Land "
+                "validadas en el piloto y periodo 1991-01-01 a 2020-12-31."
+            ),
+            process=(
+                "La extraccion se realiza de forma reproducible y consolidada. "
+                "Se controla cobertura por año, duplicados, faltantes y que "
+                "cada celda conserve exactamente el mismo calendario."
+            ),
+            outputs=(
+                "Dataset RAW consolidado de 3.287.400 filas: "
+                "300 celdas por 10.958 fechas diarias."
+            ),
+            next_step=(
+                "Act. 1.4 mantiene las mismas filas, pero transforma unidades "
+                "nativas y construye variables fisicamente interpretables."
+            ),
+        )
+    }
+
+<div class="metrics">
+<div class="metric">
+<strong>300</strong>
+<small>celdas climaticas</small>
+</div>
 <div class="metric">
 <strong>10.958</strong>
-<small>
-fechas
-</small>
+<small>fechas por celda</small>
 </div>
-
 <div class="metric">
 <strong>3.287.400</strong>
-<small>
-observaciones esperadas y obtenidas
-</small>
+<small>filas totales</small>
 </div>
-
 <div class="metric">
 <strong>0</strong>
-<small>
-missing
-</small>
+<small>missing reportados</small>
 </div>
-
 <div class="metric">
 <strong>0</strong>
-<small>
-duplicados
-</small>
+<small>duplicados reportados</small>
+</div>
 </div>
 
+<div class="result-banner">
+<strong>Que significan las 10.958 fechas:</strong>
+son los dias calendario comprendidos entre 1991 y 2020 para cada
+una de las 300 celdas retenidas. Al cumplirse
+<code>300 x 10.958 = 3.287.400</code> y no detectarse faltantes
+ni duplicados, el dataset final funciona como un panel temporal
+rectangular: todas las celdas tienen la misma cobertura diaria.
 </div>
 
-<div class="note success">
+<h3>1.3.1 Dataset RAW consolidado</h3>
 
-<strong>
-Resultado de Act. 1.3:
-</strong>
-
-<p>
-El dominio climatico de 300 celdas
-definido previamente se utiliza sin
-nuevas exclusiones.
+<p class="stage-intro">
+Este es el artefacto principal de Act. 1.3. Una fila ya no significa
+"un año": significa una combinacion <code>fecha + pixel_id</code>.
+La vista normal muestra el inicio del archivo; la segunda vista toma
+muestras de distintos bloques para que puedas comprobar visualmente
+que el dataset continua a lo largo del periodo.
 </p>
-
-<p>
-La extraccion completa contiene
-10.958 dias y 3.287.400 observaciones.
-</p>
-
-</div>
-
-<h3>
-Dataset RAW consolidado
-</h3>
 
 {
         dataset_preview(
             RAW_ERA5,
-            "raw_era5",
+            "raw_era5_story",
         )
     }
 
-<h3>
-QA, metadata y reporte de Act. 1.3
-</h3>
+<h3>1.3.2 Muestras distribuidas a lo largo del Parquet</h3>
 
 {
-        render_run_files(
-            A13_RUN,
-            "a13",
+        distributed_parquet_preview(
+            RAW_ERA5,
+            "raw_era5_distributed",
         )
     }
 
-<h3>
-Logs reales de Act. 1.3
-</h3>
+<h3>1.3.3 QA global y resumen por año</h3>
 
-{render_logs(LOGS_A13)}
+<p class="stage-intro">
+El QA global responde si el dataset completo cumple el contrato.
+El resumen anual permite comprobar si cada año aporta la cantidad
+de observaciones esperada y detectar huecos temporales sin inspeccionar
+millones de filas manualmente.
+</p>
+
+{
+        optional_csv(
+            baseline_qa,
+            "a13_baseline_qa_story",
+        )
+    }
+
+{
+        optional_csv(
+            yearly_summary,
+            "a13_yearly_summary_story",
+        )
+    }
+
+{
+        evidence_block(
+            "1.3.4 Metadata, reportes y logs de la extraccion",
+            (
+                "Documentacion de trazabilidad del run. "
+                "Estos archivos explican como y con que version "
+                "del codigo se produjo el dataset principal."
+            ),
+            (
+                render_run_files(
+                    A13_RUN,
+                    "a13_story",
+                )
+                + "<h3>Logs de ejecucion</h3>"
+                + render_logs(LOGS_A13)
+            ),
+        )
+    }
+
+</section>
 """
 
     write_page(
         PAGE_RAW,
-        ("Act. 1.2 y 1.3: ERA5-Land RAW"),
+        "Act. 1.2 y 1.3: ERA5-Land RAW",
         body,
-        ("QA del dominio climatico y extraccion 1991-2020"),
+        (
+            "Del dominio espacial de 302 celdas a una serie "
+            "diaria completa de 300 celdas para 1991-2020"
+        ),
     )
-
-
-# ============================================================
-# ACT. 1.4
-# ============================================================
 
 
 def build_processed_page() -> None:
     body = f"""
 <h1>
-Act. 1.4: Preprocesamiento ERA5-Land
+Act. 1.4: Transformaciones fisicas y QA climatico
 </h1>
 
-<div class="note">
+{
+        activity_story(
+            question=(
+                "¿Como convertir las variables nativas de ERA5-Land "
+                "en magnitudes comparables e interpretables climatologicamente?"
+            ),
+            purpose=(
+                "Los valores RAW vienen en unidades y convenciones propias "
+                "del reanalisis. Antes de resumir clima por celda deben "
+                "transformarse de forma explicita y auditable."
+            ),
+            inputs=("Las 3.287.400 observaciones diarias RAW de Act. 1.3."),
+            process=(
+                "Se convierten temperaturas a grados Celsius, precipitacion "
+                "a milimetros y radiacion a unidades interpretables; se derivan "
+                "magnitud de viento y variables atmosfericas aprobadas, y se "
+                "aplican controles fisicos sin clipping automatico."
+            ),
+            outputs=(
+                "Dataset diario procesado con la misma cobertura espacial "
+                "y temporal, pero con variables listas para construir "
+                "caracteristicas climatologicas."
+            ),
+            next_step=(
+                "Act. 1.5 agrega la dimension temporal y transforma "
+                "millones de registros diarios en un perfil climatico por celda."
+            ),
+        )
+    }
 
-El numero de observaciones se mantiene,
-pero las variables pasan de las unidades
-nativas de ERA5-Land a unidades fisicas
-mas faciles de interpretar.
-
-Tambien se incorporan variables derivadas.
-
+<div class="result-banner">
+<strong>Idea clave:</strong>
+esta actividad no cambia la unidad espacial ni elimina fechas.
+Cambia la interpretacion fisica de las columnas y deja trazables
+las conversiones antes de calcular normales climatologicas.
 </div>
 
-<h2>
-Dataset procesado
-</h2>
+<h2>1.4.1 Dataset diario procesado</h2>
 
 {
         dataset_preview(
             PROCESSED_ERA5,
-            "processed_era5",
+            "processed_era5_story",
         )
     }
-
-<h2>
-QA y evidencia del run
-</h2>
 
 {
-        render_run_files(
-            A14_RUN,
-            "a14",
+        evidence_block(
+            "1.4.2 QA, metadata, reporte y log",
+            (
+                "Evidencia tecnica de que las transformaciones fueron "
+                "aplicadas sobre la cobertura esperada y bajo los controles "
+                "definidos por la actividad."
+            ),
+            (
+                render_run_files(
+                    A14_RUN,
+                    "a14_story",
+                )
+                + "<h3>Log de ejecucion</h3>"
+                + render_logs(LOGS_A14)
+            ),
         )
     }
-
-<h2>
-Log real de terminal
-</h2>
-
-{render_logs(LOGS_A14)}
 """
 
     write_page(
         PAGE_PROCESSED,
         "Act. 1.4: ERA5-Land procesado",
         body,
-        ("Conversiones fisicas, variables derivadas y QA"),
+        (
+            "Convertir el dato nativo en variables fisicas "
+            "antes de construir climatologias"
+        ),
     )
-
-
-# ============================================================
-# ACT. 1.5
-# ============================================================
 
 
 def build_features_page() -> None:
     body = f"""
 <h1>
-Act. 1.5: Features climatologicas M0
+Act. 1.5: Construccion de caracteristicas climatologicas M0
 </h1>
 
-<div class="note">
-
-Aqui cambia la unidad de analisis.
-
-Antes, una fila representa
-fecha por pixel.
-
-Despues, una fila representa
-una celda climatica resumida
-para 1991-2020.
-
-</div>
+{
+        activity_story(
+            question=(
+                "¿Como representar el clima de cada celda con un conjunto "
+                "pequeno de descriptores en vez de clusterizar millones "
+                "de registros diarios?"
+            ),
+            purpose=(
+                "El clustering debe comparar unidades espaciales, no dias. "
+                "Por eso la serie 1991-2020 se resume en caracteristicas "
+                "climatologicas con significado fisico por celda."
+            ),
+            inputs=(
+                "Dataset diario procesado de Act. 1.4: 300 celdas "
+                "y 10.958 dias por celda."
+            ),
+            process=(
+                "Se calculan normales y medidas de variabilidad de temperatura, "
+                "precipitacion, radiacion, VPD, viento y frecuencia de heladas "
+                "sobre el baseline 1991-2020."
+            ),
+            outputs=(
+                "Matriz M0 preliminar: una fila por pixel_id y "
+                "15 caracteristicas climaticas."
+            ),
+            next_step=(
+                "Act. 2.1 estudia redundancia entre estas 15 variables "
+                "antes de usarlas en PCA y clustering."
+            ),
+        )
+    }
 
 <div class="domain-flow">
-
 <div class="domain-box">
-
-<strong>
-3.287.400
-</strong>
-
-<span>
-observaciones diarias
-</span>
-
+<strong>3.287.400</strong>
+<span>observaciones diarias</span>
 </div>
-
-<div class="domain-arrow">
-→
-</div>
-
+<div class="domain-arrow">→</div>
 <div class="domain-box">
-
-<strong>
-300
-</strong>
-
-<span>
-celdas climaticas
-</span>
-
+<strong>300</strong>
+<span>celdas climaticas</span>
 </div>
-
-<div class="domain-arrow">
-→
-</div>
-
+<div class="domain-arrow">→</div>
 <div class="domain-box">
-
-<strong>
-15
-</strong>
-
-<span>
-features climatologicas
-</span>
-
+<strong>15</strong>
+<span>features climatologicas por celda</span>
+</div>
 </div>
 
+<div class="result-banner">
+<strong>Cambio conceptual:</strong>
+desde esta actividad la fila deja de ser
+<code>fecha + pixel</code>. Ahora cada fila es una celda y sus columnas
+describen su climatologia 1991-2020. Esta es la representacion espacial
+que comienza a alimentar el clustering.
 </div>
 
-<h2>
-Matriz M0
-</h2>
+<h2>1.5.1 Matriz climatica M0</h2>
 
 {
         dataset_preview(
             M0_FEATURES,
-            "m0_features",
+            "m0_features_story",
         )
     }
-
-<h2>
-QA y evidencia
-</h2>
 
 {
-        render_run_files(
-            A15_RUN,
-            "a15",
+        evidence_block(
+            "1.5.2 QA, metadata, reporte y log",
+            (
+                "Evidencia de la construccion de las 15 features "
+                "y del contrato de una fila por celda."
+            ),
+            (
+                render_run_files(
+                    A15_RUN,
+                    "a15_story",
+                )
+                + "<h3>Log de ejecucion</h3>"
+                + render_logs(LOGS_A15)
+            ),
         )
     }
-
-<h2>
-Log real de terminal
-</h2>
-
-{render_logs(LOGS_A15)}
 """
 
     write_page(
         PAGE_FEATURES,
-        ("Act. 1.5: Features climatologicas M0"),
+        "Act. 1.5: Features climatologicas M0",
         body,
-        ("Agregacion climatologica por celda"),
+        ("De series diarias 1991-2020 a una representacion climatica por celda"),
     )
-
-
-# ============================================================
-# ACT. 2.1 REDUNDANCIA
-# ============================================================
 
 
 def build_redundancy_page() -> None:
     body = f"""
 <h1>
-Act. 2.1: Diagnostico de redundancia
+Act. 2.1: Diagnostico de redundancia de M0
 </h1>
 
-<div class="note">
-
-Se evaluan correlaciones de Pearson
-entre las 15 variables climatologicas.
-
-El umbral absoluto de 0.90
-se utiliza como bandera para revision,
-no como regla automatica de eliminacion.
-
-</div>
-
-<h2>
-Resultados
-</h2>
-
 {
-        render_run_files(
-            REDUNDANCY_RUN,
-            "redundancy",
+        activity_story(
+            question=(
+                "¿Las 15 features de M0 aportan informacion distinta "
+                "o algunas describen casi el mismo gradiente climatico?"
+            ),
+            purpose=(
+                "Variables muy correlacionadas pueden sobreponderar un mismo "
+                "fenomeno en las distancias. El objetivo es diagnosticar "
+                "redundancia sin eliminar variables mecanicamente."
+            ),
+            inputs=("Matriz M0 de 300 celdas por 15 features climatologicas."),
+            process=(
+                "Se calcula correlacion de Pearson y se marcan pares con "
+                "|r| >= 0.90 para revision metodologica. El umbral es una "
+                "bandera de diagnostico, no una regla automatica."
+            ),
+            outputs=(
+                "Mapa de correlaciones, pares redundantes y justificacion "
+                "de la seleccion de variables que representara M0."
+            ),
+            next_step=(
+                "La siguiente vista muestra las siete variables climaticas "
+                "retenidas antes de estandarizarlas."
+            ),
         )
     }
 
-<h2>
-Figuras
-</h2>
+<h2>2.1.1 Evidencia principal de redundancia</h2>
 
 {gallery(REDUNDANCY_RUN)}
 
-<h2>
-Log de terminal
-</h2>
-
-{render_logs([])}
+{
+        evidence_block(
+            "2.1.2 Tablas, metadata y reporte del diagnostico",
+            (
+                "Matrices y listados numericos usados para justificar "
+                "la seleccion. Se dejan colapsados para separar diagnostico "
+                "visual de evidencia exhaustiva."
+            ),
+            render_run_files(
+                REDUNDANCY_RUN,
+                "redundancy_story",
+            ),
+        )
+    }
 """
 
     write_page(
         PAGE_REDUNDANCY,
-        "Act. 2.1: Redundancia",
+        "Act. 2.1: Redundancia M0",
         body,
-        ("Diagnostico de correlacion y seleccion de variables"),
+        (
+            "Evitar que variables casi equivalentes dominen "
+            "la representacion multivariada"
+        ),
     )
-
-
-# ============================================================
-# ACT. 2.1 7 VARIABLES
-# ============================================================
 
 
 def build_selected_page() -> None:
     body = f"""
 <h1>
-Act. 2.1: 7 variables seleccionadas
+Act. 2.1: Variables climaticas retenidas para M0
 </h1>
 
-<div class="note">
+{
+        activity_story(
+            question=(
+                "¿Que conjunto reducido conserva dimensiones climaticas "
+                "fisicamente distintas sin repetir excesivamente informacion?"
+            ),
+            purpose=(
+                "Construir una representacion climatica mas parsimoniosa "
+                "antes de estandarizar y aplicar PCA."
+            ),
+            inputs=("Las 15 features originales y el diagnostico de correlacion."),
+            process=(
+                "Se conservan siete variables climaticas representativas. "
+                "La decision combina correlacion y significado fisico; "
+                "no corresponde a una eliminacion ciega por umbral."
+            ),
+            outputs=(
+                "Matriz de 300 celdas por siete variables aun expresadas "
+                "en sus unidades fisicas originales."
+            ),
+            next_step=(
+                "La estandarizacion z-score coloca las siete variables "
+                "en una escala comparable antes de PCA."
+            ),
+        )
+    }
 
-Esta matriz conserva siete variables
-climaticas en sus unidades fisicas
-antes de la estandarizacion.
-
-</div>
-
-<h2>
-Dataset
-</h2>
+<h2>2.1.3 Matriz seleccionada en unidades fisicas</h2>
 
 {
         dataset_preview(
             M0_SELECTED,
-            "selected_raw",
+            "selected_raw_story",
         )
     }
-
-<h2>
-Evidencia del run
-</h2>
 
 {
-        render_run_files(
-            STANDARD_RUN,
-            "selected",
+        evidence_block(
+            "2.1.4 Evidencia del run de seleccion",
+            (
+                "Parametros, scaler posterior, metadata y reporte "
+                "asociados al run de preprocesamiento M0."
+            ),
+            render_run_files(
+                STANDARD_RUN,
+                "selected_story",
+            ),
         )
     }
-
-<h2>
-Log de terminal
-</h2>
-
-{render_logs([])}
 """
 
     write_page(
         PAGE_SELECTED,
-        ("Act. 2.1: 7 variables seleccionadas"),
+        "Act. 2.1: 7 variables M0",
         body,
-        ("Matriz reducida en unidades fisicas"),
+        ("Representacion climatica parsimoniosa antes de la estandarizacion"),
     )
-
-
-# ============================================================
-# ACT. 2.1 ZSCORE
-# ============================================================
 
 
 def build_zscore_page() -> None:
     body = f"""
 <h1>
-Act. 2.1: Estandarizacion z-score
+Act. 2.1: Estandarizacion z-score de M0
 </h1>
 
-<div class="note">
+{
+        activity_story(
+            question=(
+                "¿Como impedir que una variable domine PCA solamente "
+                "porque esta medida en una escala numerica mas grande?"
+            ),
+            purpose=(
+                "PCA y las distancias son sensibles a escala. Temperatura, "
+                "precipitacion, radiacion y VPD deben entrar en condiciones "
+                "comparables."
+            ),
+            inputs=(
+                "Las siete variables climaticas seleccionadas en sus unidades fisicas."
+            ),
+            process=(
+                "Cada variable se centra y escala con z-score: "
+                "media aproximadamente cero y desviacion estandar uno."
+            ),
+            outputs=("Matriz estandarizada de 300 celdas por siete variables."),
+            next_step=(
+                "Act. 2.2 usa esta matriz para obtener componentes "
+                "principales no correlacionados."
+            ),
+        )
+    }
 
-Las siete variables seleccionadas
-se transforman para tener media
-aproximadamente cero y desviacion
-estandar aproximadamente uno.
-
-Los valores ya no representan
-directamente grados Celsius,
-milimetros o kPa.
-
+<div class="result-banner">
+<strong>Importante:</strong>
+despues del z-score los numeros ya no son grados Celsius,
+milimetros o kPa. Indican cuantas desviaciones estandar se encuentra
+una celda por encima o debajo de la media regional de cada variable.
 </div>
 
-<h2>
-Dataset estandarizado
-</h2>
+<h2>2.1.5 Matriz estandarizada</h2>
 
 {
         dataset_preview(
             M0_STANDARDIZED,
-            "m0_zscore",
+            "m0_zscore_story",
         )
     }
-
-<h2>
-Parametros y QA
-</h2>
 
 {
-        render_run_files(
-            STANDARD_RUN,
-            "zscore",
+        evidence_block(
+            "2.1.6 Parametros del scaler y QA",
+            (
+                "Permite reconstruir exactamente la transformacion "
+                "de las variables seleccionadas."
+            ),
+            render_run_files(
+                STANDARD_RUN,
+                "zscore_story",
+            ),
         )
     }
-
-<h2>
-Log de terminal
-</h2>
-
-{render_logs([])}
 """
 
     write_page(
         PAGE_ZSCORE,
-        "Act. 2.1: Estandarizacion z-score",
+        "Act. 2.1: Z-score M0",
         body,
-        ("Preparacion de variables para PCA"),
+        ("Poner todas las variables en una escala comparable antes de PCA"),
     )
-
-
-# ============================================================
-# ACT. 2.2 PCA
-# ============================================================
 
 
 def build_pca_page() -> None:
     body = f"""
 <h1>
-Act. 2.2: PCA
+Act. 2.2: PCA del escenario climatico M0
 </h1>
 
-<div class="note">
+{
+        activity_story(
+            question=(
+                "¿Se puede representar la estructura conjunta de las siete "
+                "variables climaticas con menos dimensiones sin perder "
+                "demasiada informacion?"
+            ),
+            purpose=(
+                "Las variables aun comparten estructura. PCA crea ejes "
+                "ortogonales que condensan los principales gradientes "
+                "multivariados antes del clustering."
+            ),
+            inputs=("Matriz z-score M0: 300 celdas por siete variables."),
+            process=(
+                "Se ajusta PCA y se retienen componentes hasta superar "
+                "90 % de varianza acumulada."
+            ),
+            outputs=(
+                "Tres componentes principales, PC1-PC3, que retienen "
+                "aproximadamente 95.31 % de la varianza de M0."
+            ),
+            next_step=(
+                "HAC-Ward y SKATER reciben exactamente estos tres scores "
+                "como espacio comun de clustering."
+            ),
+        )
+    }
 
-PCA transforma las siete variables
-estandarizadas a componentes
-ortogonales.
-
-PC1, PC2 y PC3 retienen
-aproximadamente 95.31 % de la
-varianza acumulada.
-
-Estos tres componentes se utilizan
-como entrada comun para HAC-Ward
-y SKATER.
-
+<div class="result-banner">
+<strong>PCA no crea zonas.</strong>
+Solo cambia la representacion: siete variables correlacionadas
+se resumen en tres coordenadas multivariadas. Las zonas aparecen
+recien en Act. 2.3 y 2.4.
 </div>
 
-<h2>
-Scores PCA
-</h2>
+<h2>2.2.1 Scores por celda</h2>
 
 {
         dataset_preview(
             PCA_SCORES,
-            "pca_scores",
+            "pca_scores_story",
         )
     }
 
-<h2>
-Varianza, loadings y metadata
-</h2>
-
-{
-        render_run_files(
-            PCA_RUN,
-            "pca",
-        )
-    }
-
-<h2>
-Figuras
-</h2>
+<h2>2.2.2 Varianza explicada y loadings</h2>
 
 {gallery(PCA_RUN / "figures")}
 
-<h2>
-Log de terminal
-</h2>
-
-{render_logs([])}
+{
+        evidence_block(
+            "2.2.3 Tablas, metadata y reporte PCA",
+            (
+                "Incluye varianza por componente, cargas de las variables "
+                "y parametros que permiten interpretar y reproducir PCA."
+            ),
+            render_run_files(
+                PCA_RUN,
+                "pca_story",
+            ),
+        )
+    }
 """
 
     write_page(
         PAGE_PCA,
-        "Act. 2.2: PCA",
+        "Act. 2.2: PCA M0",
         body,
-        ("Reduccion dimensional del escenario M0"),
+        (
+            "Reducir siete dimensiones climaticas a tres ejes "
+            "multivariados antes del clustering"
+        ),
     )
-
-
-# ============================================================
-# ACT. 2.3 HAC
-# ============================================================
 
 
 def build_hac_page() -> None:
     body = f"""
 <h1>
-Act. 2.3: HAC-Ward
+Act. 2.3: HAC-Ward sobre M0
 </h1>
 
-<div class="note">
+{
+        activity_story(
+            question=(
+                "¿Que grupos aparecen si las celdas se agrupan solo por "
+                "similitud climatica, sin obligarlas a ser vecinas?"
+            ),
+            purpose=(
+                "HAC-Ward funciona como referencia no espacial. "
+                "Permite observar la estructura multivariada antes de "
+                "imponer continuidad geografica."
+            ),
+            inputs=("PC1, PC2 y PC3 de las 300 celdas M0."),
+            process=(
+                "Se construye un clustering jerarquico Ward y se cortan "
+                "soluciones K=2..10. Para cada K se calculan metricas "
+                "internas y tamanos de cluster."
+            ),
+            outputs=(
+                "Etiquetas HAC para cada pixel_id y cada K, dendrograma, "
+                "Silhouette, Davies-Bouldin, WSS y mapas."
+            ),
+            next_step=(
+                "SKATER repite el problema sobre el mismo espacio PCA, "
+                "pero introduciendo contigüidad Rook para contrastar "
+                "cuanto cambia la regionalizacion."
+            ),
+        )
+    }
 
-HAC-Ward se ejecuta sobre
-PC1, PC2 y PC3.
-
-Se exploran soluciones
-desde K=2 hasta K=10.
-
-HAC no impone contiguidad espacial.
-
+<div class="result-banner">
+<strong>Lectura:</strong>
+si HAC separa dos celdas climaticamente parecidas puede asignarlas
+al mismo cluster aunque esten lejos entre si. Esa libertad es
+precisamente lo que luego se contrasta con SKATER.
 </div>
 
-<h2>
-Etiquetas por pixel
-</h2>
+<h2>2.3.1 Etiquetas HAC por pixel y K</h2>
 
 {
         dataset_preview(
             HAC_TABLE,
-            "hac_labels",
+            "hac_labels_story",
         )
     }
 
-<h2>
-Metricas y evidencia
-</h2>
-
-{
-        render_run_files(
-            HAC_RUN,
-            "hac",
-        )
-    }
-
-<h2>
-Dendrograma, metricas y mapas
-</h2>
+<h2>2.3.2 Dendrograma, metricas y mapas</h2>
 
 {gallery(HAC_RUN / "figures")}
 
-<h2>
-Log de terminal
-</h2>
-
-{render_logs([])}
+{
+        evidence_block(
+            "2.3.3 Tablas y evidencia completa del run HAC",
+            (
+                "Metricas K=2..10, metadata, manifest y reporte "
+                "que sustentan las figuras superiores."
+            ),
+            render_run_files(
+                HAC_RUN,
+                "hac_story",
+            ),
+        )
+    }
 """
 
     write_page(
         PAGE_HAC,
-        "Act. 2.3: HAC-Ward",
+        "Act. 2.3: HAC-Ward M0",
         body,
-        ("Clustering jerarquico sin restriccion espacial"),
+        ("Referencia de clustering climatico sin restriccion de contigüidad espacial"),
     )
-
-
-# ============================================================
-# ACT. 2.4 SKATER
-# ============================================================
 
 
 def build_skater_page() -> None:
     body = f"""
 <h1>
-Act. 2.4: SKATER
+Act. 2.4: SKATER sobre M0
 </h1>
 
-<div class="note">
+{
+        activity_story(
+            question=(
+                "¿Que zonas aparecen cuando, ademas de similitud climatica, "
+                "se exige que cada region sea espacialmente contigua?"
+            ),
+            purpose=(
+                "Una zonificacion cartografica regional debe evaluar "
+                "explicitamente la espacialidad. SKATER introduce la "
+                "vecindad Rook como restriccion del clustering."
+            ),
+            inputs=(
+                "Los mismos PC1-PC3 de M0 utilizados por HAC y el grafo "
+                "Rook de las 300 celdas."
+            ),
+            process=(
+                "SKATER corta un arbol espacial para producir K=2..10 "
+                "regiones conectadas. Se calculan las mismas metricas "
+                "internas y se verifica fragmentacion."
+            ),
+            outputs=(
+                "Etiquetas SKATER por pixel_id y K, metricas, QA "
+                "de conectividad y mapas contiguos."
+            ),
+            next_step=(
+                "Act. 2.5 integra ambas ramas, M0/M1 y varios criterios "
+                "para seleccionar un K comun."
+            ),
+        )
+    }
 
-SKATER utiliza el mismo espacio
-PC1, PC2 y PC3 empleado por HAC-Ward.
-
-A diferencia de HAC,
-SKATER incorpora la estructura
-de vecindad Rook y produce
-regiones espacialmente contiguas.
-
+<div class="result-banner">
+<strong>Diferencia con HAC:</strong>
+SKATER puede aceptar una separacion interna algo peor si eso es
+necesario para evitar clusters geograficamente fragmentados.
+Por eso comparar ambos metodos es parte del experimento y no
+una competencia para declarar uno universalmente mejor.
 </div>
 
-<h2>
-Etiquetas por pixel
-</h2>
+<h2>2.4.1 Etiquetas SKATER por pixel y K</h2>
 
 {
         dataset_preview(
             SKATER_TABLE,
-            "skater_labels",
+            "skater_labels_story",
         )
     }
 
-<h2>
-Metricas y QA espacial
-</h2>
-
-{
-        render_run_files(
-            SKATER_RUN,
-            "skater",
-        )
-    }
-
-<h2>
-Figuras y mapas
-</h2>
+<h2>2.4.2 Metricas, conectividad y mapas</h2>
 
 {gallery(SKATER_RUN / "figures")}
 
-<h2>
-Log de terminal
-</h2>
-
-{render_logs([])}
+{
+        evidence_block(
+            "2.4.3 Tablas y evidencia completa del run SKATER",
+            (
+                "Metricas K=2..10 y controles de contigüidad "
+                "que sustentan la regionalizacion."
+            ),
+            render_run_files(
+                SKATER_RUN,
+                "skater_story",
+            ),
+        )
+    }
 """
 
     write_page(
         PAGE_SKATER,
-        "Act. 2.4: SKATER",
+        "Act. 2.4: SKATER M0",
         body,
-        ("Regionalizacion espacial con vecindad Rook"),
+        ("Regionalizacion climatica con restriccion explicita de contigüidad Rook"),
     )
-
-
-# ============================================================
-# COMPARACION HAC VS SKATER
-# ============================================================
 
 
 def build_map_page() -> None:
@@ -4401,66 +5400,58 @@ def build_map_page() -> None:
 
     difference_map = generate_difference_map()
 
-    body = """
+    body = f"""
 <h1>
-Comparacion espacial: HAC-Ward y SKATER
+Comparacion exploratoria M0: HAC-Ward vs SKATER
 </h1>
 
-<div class="note">
-
-El mapa superior presenta HAC-Ward
-a la izquierda y SKATER a la derecha.
-
-Los dos mapas estan sincronizados:
-al mover o ampliar uno,
-el otro sigue la misma vista.
-
-Ambos pueden mostrar el dominio M0
-y la vecindad Rook.
-
-</div>
+{
+        activity_story(
+            question=(
+                "¿Donde cambian las asignaciones cuando se pasa de un "
+                "clustering puramente multivariado a uno espacialmente contiguo?"
+            ),
+            purpose=(
+                "Inspeccionar visualmente la sensibilidad de las fronteras "
+                "al metodo antes de seleccionar K y antes de la comparacion "
+                "formal de Act. 2.6."
+            ),
+            inputs=(
+                "Etiquetas HAC y SKATER M0 para K=2..10 sobre las mismas 300 celdas."
+            ),
+            process=(
+                "Se alinean etiquetas equivalentes mediante Hungarian "
+                "solo para visualizacion y se muestran mapas sincronizados "
+                "y celdas de acuerdo/desacuerdo."
+            ),
+            outputs=(
+                "Comparador cartografico interactivo y tabla descriptiva "
+                "de coincidencia por K."
+            ),
+            next_step=(
+                "La seleccion formal de K integra metricas adicionales "
+                "y M1. ARI/NMI se calculan posteriormente en Act. 2.6."
+            ),
+        )
+    }
 """
 
     if dual_map is None:
         body += """
 <div class="note warning">
-
-No fue posible generar el comparador
-porque no se encontraron
+No fue posible generar el comparador porque no se encontraron
 los GeoPackage de HAC y SKATER.
-
 </div>
 """
-
     else:
         body += f"""
-<h2>
-Comparador sincronizado
-</h2>
-
-<div class="comparison-grid">
-
-<div class="note">
-<strong>
-Izquierda: HAC-Ward
-</strong>
-
-<p>
-Clustering sin restriccion espacial.
+<h2>Comparador sincronizado</h2>
+<p class="stage-intro">
+Izquierda: HAC-Ward sin restriccion espacial. Derecha: SKATER
+con Rook. Las etiquetas de color se alinean para facilitar
+la comparacion visual, porque los numeros originales de cluster
+son arbitrarios.
 </p>
-</div>
-
-<div class="note">
-<strong>
-Derecha: SKATER
-</strong>
-
-<p>
-Regionalizacion con contiguidad Rook.
-</p>
-</div>
-
-</div>
 
 <iframe
 class="map-frame dual"
@@ -4470,123 +5461,1077 @@ src="{escape(dual_map.name)}"
 """
 
     if not comparison.empty:
-        body += """
-<h2>
-Coincidencia visual por K
-</h2>
-
-<div class="note warning">
-
-Esta tabla NO corresponde a ARI.
-
-Las etiquetas de SKATER primero
-se relabelan para maximizar
-su correspondencia con HAC.
-
-Luego se cuentan las celdas
-que reciben el mismo grupo equivalente.
-
-Se utiliza solamente como apoyo
-para inspeccion visual.
-
-</div>
-"""
-
         body += dataframe_block(
             df=comparison,
-            table_id=("visual_comparison"),
+            table_id="visual_comparison_story",
             path=(OUT / "comparacion_visual_hac_skater.csv"),
             total_rows=len(comparison),
             total_cols=len(comparison.columns),
             description=(
-                "Comparacion visual "
-                "celda a celda despues "
-                "del alineamiento "
-                "de etiquetas."
+                "Apoyo visual despues de alinear etiquetas. "
+                "Esta coincidencia no es ARI y no se utiliza "
+                "como sustituto de la comparacion estadistica formal."
             ),
         )
 
-    body += """
-<h2>
-Que significa una diferencia
-</h2>
-
-<div class="note">
-
-Los numeros de cluster son etiquetas
-arbitrarias.
-
-Por ejemplo, el cluster 1 de HAC
-puede corresponder espacialmente
-al cluster 3 de SKATER.
-
-Por eso primero se realiza
-un alineamiento de etiquetas.
-
-Despues del alineamiento:
-
-<p>
-<strong>
-Coincide:
-</strong>
-la celda pertenece al mismo
-grupo equivalente en ambos metodos.
-</p>
-
-<p>
-<strong>
-Difiere:
-</strong>
-la celda es asignada a grupos
-distintos por HAC y SKATER.
-</p>
-
-La comparacion estadistica formal
-entre particiones se realizara
-posteriormente mediante ARI.
-
-</div>
-"""
-
     if difference_map is not None:
-        body += f"""
-<h2>
-Mapa de diferencias
-</h2>
-
-<div class="note">
-
-Rojo:
-la celda cambia de grupo
-entre HAC y SKATER.
-
-Gris:
-la celda coincide despues
-del alineamiento de etiquetas.
-
-Puedes cambiar K desde el
-control de capas del mapa.
-
-</div>
-
+        body += evidence_block(
+            "Mapa interactivo de diferencias por K",
+            (
+                "Rojo identifica celdas cuya asignacion difiere "
+                "despues de alinear las etiquetas; gris identifica "
+                "acuerdo. Puedes cambiar K desde las capas."
+            ),
+            f"""
 <iframe
 class="map-frame"
 src="{escape(difference_map.name)}"
 >
 </iframe>
-"""
+""",
+            open_by_default=True,
+        )
 
     write_page(
         PAGE_MAP,
-        ("Comparacion: HAC-Ward y SKATER"),
+        "Comparacion exploratoria HAC-Ward vs SKATER",
         body,
-        ("Comparacion visual del escenario M0"),
+        ("Donde cambia la zonificacion M0 cuando se impone contigüidad espacial"),
     )
 
 
-# ============================================================
-# LIMPIEZA DE PREVIEWS VIEJOS
-# ============================================================
+def official_image_grid(
+    items: list[tuple[str, Path]],
+) -> str:
+    figures = []
+
+    for title, path in items:
+        if not path.exists():
+            figures.append(
+                f"""
+<figure>
+<figcaption>
+{escape(title)}: archivo no encontrado
+</figcaption>
+</figure>
+"""
+            )
+            continue
+
+        url = relative_url(path)
+
+        figures.append(
+            f"""
+<figure>
+<a href="{escape(url)}" target="_blank">
+<img
+src="{escape(url)}"
+loading="lazy"
+alt="{escape(title)}"
+>
+</a>
+<figcaption>
+<strong>{escape(title)}</strong>
+<br>
+{escape(path.relative_to(ROOT))}
+</figcaption>
+</figure>
+"""
+        )
+
+    return '<div class="gallery">' + "".join(figures) + "</div>"
+
+
+def candidate_k_grid(
+    k: int,
+) -> str:
+    items = [
+        (
+            f"M0 HAC K={k}",
+            HAC_RUN / "figures" / "maps" / f"hac_k{k}.png",
+        ),
+        (
+            f"M0 SKATER K={k}",
+            SKATER_RUN / "figures" / "maps" / f"skater_k{k}.png",
+        ),
+        (
+            f"M1 HAC K={k}",
+            M1_HAC_RUN / "figures" / "maps" / f"hac_k{k}.png",
+        ),
+        (
+            f"M1 SKATER K={k}",
+            M1_SKATER_RUN / "figures" / "maps" / f"skater_k{k}.png",
+        ),
+    ]
+
+    return official_image_grid(items)
+
+
+def selected_feature_count(
+    path: Path,
+) -> int | None:
+    if not path.exists():
+        return None
+
+    try:
+        columns = list(pq.ParquetFile(path).schema.names)
+    except (OSError, ValueError):
+        return None
+
+    excluded = {
+        "pixel_id",
+        "longitude",
+        "latitude",
+    }
+
+    return len([column for column in columns if column not in excluded])
+
+
+def pca_selected_summary(
+    run_dir: Path,
+) -> tuple[int | None, float | None]:
+    path = run_dir / "explained_variance.csv"
+
+    if not path.exists():
+        return (
+            None,
+            None,
+        )
+
+    try:
+        df = pd.read_csv(path)
+    except (
+        OSError,
+        UnicodeError,
+        ValueError,
+        pd.errors.EmptyDataError,
+        pd.errors.ParserError,
+    ):
+        return (
+            None,
+            None,
+        )
+
+    required = {
+        "selected_90pct",
+        "cumulative_variance_pct",
+    }
+
+    if not required.issubset(df.columns):
+        return (
+            None,
+            None,
+        )
+
+    selected_raw = df["selected_90pct"]
+
+    if pd.api.types.is_bool_dtype(selected_raw):
+        mask = selected_raw
+    else:
+        mask = (
+            selected_raw.astype(str)
+            .str.lower()
+            .isin(
+                [
+                    "true",
+                    "1",
+                    "yes",
+                ]
+            )
+        )
+
+    selected = df[mask]
+
+    if selected.empty:
+        return (
+            0,
+            None,
+        )
+
+    return (
+        len(selected),
+        float(selected["cumulative_variance_pct"].iloc[-1]),
+    )
+
+
+def build_m1_scenario_page() -> None:
+    body = f"""
+<h1>
+Act. 1.6 y 1.7: Construccion del escenario M1
+</h1>
+
+<div class="hero">
+<p>
+M0 sigue siendo la zonificacion climatica principal.
+M1 no pretende aumentar artificialmente la resolucion de ERA5-Land:
+es un experimento de sensibilidad para preguntar si la estructura
+obtenida cambia al describir tambien el relieve contenido dentro
+de cada celda climatica.
+</p>
+</div>
+
+{
+        activity_story(
+            question=(
+                "¿Cuanto cambia la representacion y la zonificacion "
+                "si al clima se agrega informacion del relieve?"
+            ),
+            purpose=(
+                "Separar el resultado principal M0 de una prueba explicita "
+                "de sensibilidad topografica, manteniendo el mismo dominio "
+                "de 300 celdas."
+            ),
+            inputs=(
+                "Las 15 features climaticas de M0 y cinco descriptores "
+                "topograficos candidatos calculados sobre DEM."
+            ),
+            process=(
+                "Act. 1.6 caracteriza topografia y compara fuentes DEM. "
+                "Act. 1.7 hace un join exacto por pixel_id y construye "
+                "M1 sin modificar la resolucion fisica de ERA5-Land."
+            ),
+            outputs=(
+                "Matriz M1 preliminar de 300 celdas por 20 features "
+                "candidatas: 15 climaticas y cinco topograficas."
+            ),
+            next_step=(
+                "Act. 2.1 M1 estudia redundancia para decidir que descriptor "
+                "topografico aporta informacion no excesivamente duplicada."
+            ),
+        )
+    }
+
+<div class="domain-flow">
+<div class="domain-box">
+<strong>15</strong>
+<span>features climaticas</span>
+</div>
+<div class="domain-arrow">+</div>
+<div class="domain-box">
+<strong>5</strong>
+<span>features topograficas candidatas</span>
+</div>
+<div class="domain-arrow">→</div>
+<div class="domain-box">
+<strong>20</strong>
+<span>features candidatas M1</span>
+</div>
+</div>
+
+<h2>1.6.1 Caracterizacion topografica</h2>
+
+{gallery(A16_TOPO_RUN)}
+
+{
+        evidence_block(
+            "Evidencia tecnica de Act. 1.6",
+            (
+                "Resultados de evaluacion de la fuente DEM "
+                "y de los descriptores topograficos candidatos."
+            ),
+            render_run_files(
+                A16_TOPO_RUN,
+                "a16_topography_story",
+            ),
+        )
+    }
+
+<h2>1.7.1 Matriz M1 construida por pixel_id</h2>
+
+{
+        dataset_preview(
+            M1_FEATURES,
+            "m1_features_story",
+        )
+    }
+
+{
+        evidence_block(
+            "Evidencia tecnica de Act. 1.7",
+            (
+                "QA del join M0 + topografia, metadata y reporte "
+                "de la construccion del escenario de sensibilidad."
+            ),
+            render_run_files(
+                A17_M1_RUN,
+                "a17_m1_story",
+            ),
+        )
+    }
+"""
+
+    write_page(
+        PAGE_M1,
+        "Act. 1.6 y 1.7: Escenario M1",
+        body,
+        (
+            "Agregar relieve como sensibilidad sin cambiar "
+            "la resolucion climatica de ERA5-Land"
+        ),
+    )
+
+
+def build_m1_preprocessing_page() -> None:
+    body = f"""
+<h1>
+Act. 2.1 M1: Redundancia, seleccion y estandarizacion
+</h1>
+
+{
+        activity_story(
+            question=(
+                "¿Que componente topografica puede agregarse a las siete "
+                "variables climaticas sin convertir M1 en un bloque "
+                "dominado por variables de relieve redundantes?"
+            ),
+            purpose=(
+                "Mantener M1 comparable con M0 y aislar el efecto de una "
+                "dimension topografica interpretable."
+            ),
+            inputs=("Matriz M1 preliminar de 20 features candidatas."),
+            process=(
+                "Se diagnostican correlaciones clima-clima, topo-topo y "
+                "clima-topografia. Se mantienen las siete variables de M0 "
+                "y se incorpora relief_p90_p10_m. Luego las ocho variables "
+                "se estandarizan con z-score."
+            ),
+            outputs=(
+                "Matriz M1 seleccionada y matriz estandarizada "
+                "de 300 celdas por ocho variables."
+            ),
+            next_step=(
+                "Act. 2.2 M1 ejecuta un PCA independiente para evaluar "
+                "como la incorporacion de relieve redistribuye la varianza."
+            ),
+        )
+    }
+
+<div class="domain-flow">
+<div class="domain-box">
+<strong>20</strong>
+<span>features candidatas</span>
+</div>
+<div class="domain-arrow">→</div>
+<div class="domain-box">
+<strong>8</strong>
+<span>7 clima + relief_p90_p10_m</span>
+</div>
+<div class="domain-arrow">→</div>
+<div class="domain-box">
+<strong>z-score</strong>
+<span>escala comparable</span>
+</div>
+</div>
+
+<h2>2.1 M1.1 Diagnostico de redundancia</h2>
+
+{gallery(M1_REDUNDANCY_RUN)}
+
+{
+        evidence_block(
+            "Tablas del diagnostico M1",
+            (
+                "Correlaciones y decisiones que sustentan la eleccion "
+                "de una sola dimension topografica representativa."
+            ),
+            render_run_files(
+                M1_REDUNDANCY_RUN,
+                "m1_redundancy_story",
+            ),
+        )
+    }
+
+<h2>2.1 M1.2 Variables seleccionadas</h2>
+
+{
+        dataset_preview(
+            M1_SELECTED,
+            "m1_selected_story",
+        )
+    }
+
+<h2>2.1 M1.3 Variables estandarizadas</h2>
+
+{
+        dataset_preview(
+            M1_STANDARDIZED,
+            "m1_standardized_story",
+        )
+    }
+
+{
+        evidence_block(
+            "Scaler, metadata y reporte M1",
+            ("Parametros necesarios para reconstruir la estandarizacion de M1."),
+            render_run_files(
+                M1_STANDARD_RUN,
+                "m1_standard_story",
+            ),
+        )
+    }
+"""
+
+    write_page(
+        PAGE_M1_PREP,
+        "Act. 2.1 M1: Preprocesamiento",
+        body,
+        ("Mantener comparabilidad con M0 e introducir una dimension de relieve"),
+    )
+
+
+def build_m1_pca_page() -> None:
+    body = f"""
+<h1>
+Act. 2.2 M1: PCA de clima + relieve
+</h1>
+
+{
+        activity_story(
+            question=(
+                "¿La incorporacion de relief_p90_p10_m cambia la dimension "
+                "necesaria para resumir el sistema multivariado?"
+            ),
+            purpose=(
+                "Evaluar sensibilidad de la representacion antes de comparar "
+                "zonificaciones. M1 se ajusta independientemente de M0."
+            ),
+            inputs=("Matriz estandarizada M1 de 300 celdas por ocho variables."),
+            process=(
+                "Se ajusta PCA nuevamente y se retienen componentes "
+                "hasta superar 90 % de varianza acumulada."
+            ),
+            outputs=(
+                "Tres componentes M1 que retienen aproximadamente "
+                "93.70 % de la varianza; el relieve participa en la "
+                "estructura retenida sin aumentar el numero de PCs."
+            ),
+            next_step=(
+                "HAC y SKATER M1 utilizan estos tres componentes "
+                "para repetir exactamente el experimento de clustering."
+            ),
+        )
+    }
+
+<div class="result-banner">
+<strong>Resultado:</strong>
+M0 y M1 requieren tres PCs. La topografia redistribuye parte de
+la varianza entre componentes, pero no obliga a aumentar la
+dimensionalidad retenida bajo el umbral de 90 %.
+</div>
+
+<h2>2.2 M1.1 Scores por celda</h2>
+
+{
+        dataset_preview(
+            M1_PCA_SCORES,
+            "m1_pca_scores_story",
+        )
+    }
+
+<h2>2.2 M1.2 Varianza y loadings</h2>
+
+{gallery(M1_PCA_RUN / "figures")}
+
+{
+        evidence_block(
+            "Tablas, metadata, reporte y log PCA M1",
+            (
+                "Evidencia para interpretar cuanto aporta cada variable "
+                "y reproducir la transformacion."
+            ),
+            (
+                render_run_files(
+                    M1_PCA_RUN,
+                    "m1_pca_story",
+                )
+                + "<h3>Log de ejecucion</h3>"
+                + render_logs(LOGS_M1_PCA)
+            ),
+        )
+    }
+"""
+
+    write_page(
+        PAGE_M1_PCA,
+        "Act. 2.2 M1: PCA",
+        body,
+        ("Sensibilidad de la representacion multivariada al incorporar relieve"),
+    )
+
+
+def build_m1_hac_page() -> None:
+    body = f"""
+<h1>
+Act. 2.3 M1: HAC-Ward
+</h1>
+
+{
+        activity_story(
+            question=(
+                "¿Cuanto cambia la estructura no espacial de los clusters "
+                "cuando el espacio PCA incorpora relieve?"
+            ),
+            purpose=(
+                "Repetir la rama HAC bajo M1 para medir sensibilidad "
+                "respecto del escenario climatico principal M0."
+            ),
+            inputs=("PC1-PC3 de M1 para las mismas 300 celdas."),
+            process=(
+                "Se aplica HAC-Ward para K=2..10 con el mismo esquema "
+                "de metricas utilizado en M0."
+            ),
+            outputs=("Etiquetas HAC M1, metricas internas, WSS, dendrograma y mapas."),
+            next_step=(
+                "Act. 2.5 compara estabilidad M0-M1 para cada K "
+                "y la integra con el resto de los criterios."
+            ),
+        )
+    }
+
+<h2>2.3 M1.1 Etiquetas por celda</h2>
+
+{
+        dataset_preview(
+            M1_HAC_TABLE,
+            "m1_hac_labels_story",
+        )
+    }
+
+<h2>2.3 M1.2 Metricas, dendrograma y mapas</h2>
+
+{gallery(M1_HAC_RUN / "figures")}
+
+{
+        evidence_block(
+            "Evidencia completa HAC M1",
+            (
+                "Tablas, metadata, reporte y log de la rama "
+                "no espacial del escenario de sensibilidad."
+            ),
+            (
+                render_run_files(
+                    M1_HAC_RUN,
+                    "m1_hac_story",
+                )
+                + "<h3>Log de ejecucion</h3>"
+                + render_logs(LOGS_M1_HAC)
+            ),
+        )
+    }
+"""
+
+    write_page(
+        PAGE_M1_HAC,
+        "Act. 2.3 M1: HAC-Ward",
+        body,
+        ("Sensibilidad del clustering no espacial a la incorporacion de relieve"),
+    )
+
+
+def build_m1_skater_page() -> None:
+    body = f"""
+<h1>
+Act. 2.4 M1: SKATER
+</h1>
+
+{
+        activity_story(
+            question=(
+                "¿Cuanto cambia la regionalizacion espacialmente contigua "
+                "cuando se incorpora relieve a la representacion?"
+            ),
+            purpose=(
+                "Repetir la rama espacial bajo M1 manteniendo el mismo "
+                "grafo Rook y el mismo rango K=2..10."
+            ),
+            inputs=("PC1-PC3 de M1 y grafo Rook comun de 300 celdas."),
+            process=(
+                "Se ejecuta SKATER para K=2..10 y se comprueba "
+                "que cada cluster sea espacialmente conectado."
+            ),
+            outputs=(
+                "Etiquetas SKATER M1, metricas internas, QA de conectividad "
+                "y mapas de las regionalizaciones."
+            ),
+            next_step=(
+                "Act. 2.5 combina M0 y M1 de ambas ramas para decidir "
+                "un unico K comparable."
+            ),
+        )
+    }
+
+<h2>2.4 M1.1 Etiquetas por celda</h2>
+
+{
+        dataset_preview(
+            M1_SKATER_TABLE,
+            "m1_skater_labels_story",
+        )
+    }
+
+<h2>2.4 M1.2 Metricas, conectividad y mapas</h2>
+
+{gallery(M1_SKATER_RUN / "figures")}
+
+{
+        evidence_block(
+            "Evidencia completa SKATER M1",
+            ("Tablas, QA espacial, metadata, reporte y log."),
+            (
+                render_run_files(
+                    M1_SKATER_RUN,
+                    "m1_skater_story",
+                )
+                + "<h3>Log de ejecucion</h3>"
+                + render_logs(LOGS_M1_SKATER)
+            ),
+        )
+    }
+"""
+
+    write_page(
+        PAGE_M1_SKATER,
+        "Act. 2.4 M1: SKATER",
+        body,
+        ("Sensibilidad de la regionalizacion contigua a la incorporacion de relieve"),
+    )
+
+
+def build_k_selection_page() -> None:
+    final_selection = K_SELECTION_RUN / "final_k_selection.json"
+
+    body = f"""
+<h1>
+Act. 2.5: Seleccion multicriterio del numero de macrozonas
+</h1>
+
+{
+        activity_story(
+            question=(
+                "¿Cuantas macrozonas son suficientes para capturar estructura "
+                "climatica sin producir una particion innecesariamente "
+                "compleja o inestable?"
+            ),
+            purpose=(
+                "Evitar elegir K solamente porque una metrica individual "
+                "alcanza su mejor valor. La zonificacion debe ser defendible "
+                "estadistica, espacial y cartograficamente."
+            ),
+            inputs=(
+                "Metricas y etiquetas HAC/SKATER para M0 y M1, K=2..10, "
+                "grafo Rook comun y mapas de las soluciones."
+            ),
+            process=(
+                "Se integran Silhouette, Davies-Bouldin, comportamiento WSS, "
+                "tamanos, singletons, fragmentacion, estabilidad M0-M1 "
+                "mediante ARI/NMI y revision cartografica."
+            ),
+            outputs=("Diagnostico multicriterio y seleccion de un K comun: K=3."),
+            next_step=(
+                "Act. 2.6 fija K=3 y compara formalmente HAC-Ward "
+                "contra SKATER en M0 y M1."
+            ),
+        )
+    }
+
+<div class="metrics">
+<div class="metric">
+<strong>2 a 10</strong>
+<small>K explorado</small>
+</div>
+<div class="metric">
+<strong>2, 3, 4</strong>
+<small>shortlist automatica</small>
+</div>
+<div class="metric">
+<strong>2, 3, 4, 5</strong>
+<small>revision cartografica</small>
+</div>
+<div class="metric">
+<strong>3</strong>
+<small>K seleccionado</small>
+</div>
+</div>
+
+<div class="result-banner">
+<strong>Por que K=3:</strong>
+K=2 tiene la separacion interna mas fuerte pero resulta demasiado
+general para el objetivo regional. K=4 y K=5 introducen subdivisiones
+mas sensibles al metodo y al escenario. K=3 conserva buena calidad
+interna, alta estabilidad en la rama HAC, ausencia de fragmentacion
+HAC en M0/M1 y una estructura cartografica parsimoniosa.
+</div>
+
+<h2>2.5.1 Diagnostico numerico</h2>
+
+{
+        evidence_block(
+            "Tablas completas del diagnostico K=2..10",
+            (
+                "Metricas internas, estabilidad M0-M1, codos WSS, "
+                "fragmentacion y tabla multicriterio."
+            ),
+            render_run_files(
+                K_SELECTION_RUN,
+                "k_selection_story",
+            ),
+            open_by_default=True,
+        )
+    }
+
+{render_json(final_selection)}
+
+<h2>2.5.2 Revision cartografica de candidatos</h2>
+
+<p class="stage-intro">
+Los colores y numeros de cluster son etiquetas arbitrarias.
+Aqui se evalua la geometria de las particiones: si aparecen regiones
+grandes, coherentes y reproducibles entre M0/M1 y HAC/SKATER.
+</p>
+
+<h3>K=2</h3>
+{candidate_k_grid(2)}
+
+<h3>K=3</h3>
+{candidate_k_grid(3)}
+
+<h3>K=4</h3>
+{candidate_k_grid(4)}
+
+<h3>K=5</h3>
+{candidate_k_grid(5)}
+
+<h2>2.5.3 Figuras del diagnostico</h2>
+
+{gallery(K_SELECTION_RUN / "figures")}
+
+{
+        evidence_block(
+            "Log real de Act. 2.5",
+            (
+                "Salida de terminal del diagnostico multicriterio "
+                "que produjo las tablas mostradas arriba."
+            ),
+            render_logs(LOGS_K_SELECTION),
+        )
+    }
+"""
+
+    write_page(
+        PAGE_K_SELECTION,
+        "Act. 2.5: Seleccion de K",
+        body,
+        ("Integrar calidad interna, estabilidad y espacialidad para seleccionar K=3"),
+    )
+
+
+def build_method_comparison_page() -> None:
+    summary_path = METHOD_COMPARISON_RUN / "method_comparison_summary.csv"
+
+    body = f"""
+<h1>
+Act. 2.6: Comparacion formal HAC-Ward vs SKATER
+</h1>
+
+{
+        activity_story(
+            question=(
+                "Con K fijado en tres macrozonas, ¿cuanto coinciden "
+                "realmente HAC-Ward y SKATER y donde se producen "
+                "sus desacuerdos?"
+            ),
+            purpose=(
+                "Cuantificar el efecto de imponer contigüidad espacial "
+                "sobre una misma representacion y un mismo numero de clusters."
+            ),
+            inputs=("Soluciones HAC y SKATER de M0 y M1 con K=3."),
+            process=(
+                "Se calculan ARI y NMI, que son invariantes al nombre "
+                "arbitrario de los clusters. Para la coincidencia celda a "
+                "celda se alinean etiquetas SKATER con HAC mediante Hungarian."
+            ),
+            outputs=(
+                "ARI, NMI, porcentaje de coincidencia, celdas de desacuerdo "
+                "y mapas comparativos para M0 y M1."
+            ),
+            next_step=(
+                "OE3 puede evaluar robustez con mayor profundidad: "
+                "coherencia, sensibilidad M0-M1, PCA/no-PCA y estabilidad temporal."
+            ),
+        )
+    }
+
+<div class="result-banner">
+<strong>Lectura cientifica:</strong>
+los metodos recuperan una estructura parcialmente comun, no identica.
+Eso es coherente con sus objetivos: HAC prioriza similitud multivariada;
+SKATER sacrifica parte de esa libertad para garantizar regiones contiguas.
+</div>
+
+<h2>2.6.1 Resumen cuantitativo</h2>
+
+{
+        csv_preview(
+            summary_path,
+            "method_comparison_summary_story",
+        )
+    }
+
+<h2>2.6.2 Mapas de acuerdo y desacuerdo</h2>
+
+{gallery(METHOD_COMPARISON_RUN / "figures")}
+
+<h2>2.6.3 Etiquetas por celda</h2>
+
+{
+        evidence_block(
+            "Abrir tabla de etiquetas comparadas",
+            (
+                "Permite rastrear exactamente que asignacion recibio "
+                "cada pixel_id en HAC y SKATER."
+            ),
+            dataset_preview(
+                METHOD_COMPARISON_LABELS,
+                "method_comparison_labels_story",
+            ),
+        )
+    }
+
+{
+        evidence_block(
+            "Metadata, reporte y log de Act. 2.6",
+            ("Trazabilidad del run final de OE2."),
+            (
+                render_run_files(
+                    METHOD_COMPARISON_RUN,
+                    "method_comparison_story",
+                )
+                + "<h3>Log de ejecucion</h3>"
+                + render_logs(LOGS_METHOD_COMPARISON)
+            ),
+        )
+    }
+"""
+
+    write_page(
+        PAGE_METHOD_COMPARISON,
+        "Act. 2.6: HAC-Ward vs SKATER",
+        body,
+        ("Comparacion formal con K=3 sobre los escenarios M0 y M1"),
+    )
+
+
+def build_oe2_summary_page() -> None:
+    m0_features = selected_feature_count(M0_SELECTED)
+
+    m1_features = selected_feature_count(M1_SELECTED)
+
+    (
+        m0_pcs,
+        m0_variance,
+    ) = pca_selected_summary(PCA_RUN)
+
+    (
+        m1_pcs,
+        m1_variance,
+    ) = pca_selected_summary(M1_PCA_RUN)
+
+    method_summary_path = METHOD_COMPARISON_RUN / "method_comparison_summary.csv"
+
+    def shown(
+        value: object,
+        digits: int | None = None,
+    ) -> str:
+        if value is None:
+            return "N/D"
+
+        if digits is not None:
+            return f"{float(value):.{digits}f}"
+
+        return str(value)
+
+    body = f"""
+<div class="hero">
+
+<h1>
+OE2: Que se hizo y que significa el resultado
+</h1>
+
+<p>
+OE2 toma la base construida en OE1 y pregunta si las 300 celdas
+del Maule contienen una estructura climatica que pueda resumirse
+en zonas homogeneas. Para no depender de una sola decision,
+se comparan dos escenarios de variables y dos familias de clustering.
+</p>
+
+</div>
+
+<h2>La historia en seis pasos</h2>
+
+<div class="story-grid">
+
+<div class="story-card">
+<strong>1. Reducir redundancia</strong>
+<p>
+M0 pasa de 15 features climaticas a siete variables representativas.
+M1 conserva esas siete e incorpora una dimension de relieve.
+</p>
+</div>
+
+<div class="story-card">
+<strong>2. Hacer escalas comparables</strong>
+<p>
+Las variables se estandarizan con z-score para que ninguna domine
+solo por sus unidades.
+</p>
+</div>
+
+<div class="story-card">
+<strong>3. Resumir dimensiones</strong>
+<p>
+PCA condensa M0 y M1 a tres componentes manteniendo mas de 90 %
+de la varianza en ambos escenarios.
+</p>
+</div>
+
+<div class="story-card">
+<strong>4. Generar dos zonificaciones</strong>
+<p>
+HAC agrupa por similitud multivariada; SKATER agrega contigüidad
+espacial Rook.
+</p>
+</div>
+
+<div class="story-card">
+<strong>5. Elegir K</strong>
+<p>
+Se explora K=2..10 y se selecciona K=3 mediante evidencia
+multicriterio y revision cartografica.
+</p>
+</div>
+
+<div class="story-card">
+<strong>6. Comparar metodos</strong>
+<p>
+ARI, NMI y mapas muestran que HAC y SKATER comparten estructura,
+pero difieren en una fraccion relevante de las fronteras.
+</p>
+</div>
+
+</div>
+
+<h2>Datos que llegan al clustering</h2>
+
+<div class="metrics">
+<div class="metric">
+<strong>300</strong>
+<small>celdas climaticas</small>
+</div>
+<div class="metric">
+<strong>{shown(m0_features)}</strong>
+<small>variables seleccionadas M0</small>
+</div>
+<div class="metric">
+<strong>{shown(m1_features)}</strong>
+<small>variables seleccionadas M1</small>
+</div>
+<div class="metric">
+<strong>{shown(m0_pcs)}</strong>
+<small>PCs retenidos M0</small>
+</div>
+<div class="metric">
+<strong>{shown(m1_pcs)}</strong>
+<small>PCs retenidos M1</small>
+</div>
+</div>
+
+<h2>PCA</h2>
+
+<div class="comparison-grid">
+<div class="card">
+<strong>M0: clima</strong>
+<span>
+{shown(m0_pcs)} PCs y {shown(m0_variance, 2)} % de varianza acumulada
+</span>
+</div>
+
+<div class="card">
+<strong>M1: clima + relieve</strong>
+<span>
+{shown(m1_pcs)} PCs y {shown(m1_variance, 2)} % de varianza acumulada
+</span>
+</div>
+</div>
+
+<h2>Decision de K</h2>
+
+<div class="result-banner">
+<strong>K = 3 macrozonas.</strong>
+No es el K que maximiza todas las metricas por separado.
+Es el compromiso seleccionado entre separacion interna,
+parsimonia, estabilidad M0-M1, conectividad y lectura cartografica.
+</div>
+
+<h2>Comparacion final HAC-Ward vs SKATER</h2>
+
+{
+        csv_preview(
+            method_summary_path,
+            "oe2_final_methods_story",
+        )
+    }
+
+<div class="note">
+<strong>Interpretacion:</strong>
+la concordancia es parcial. En M0 el ARI es aproximadamente 0.397
+y el NMI 0.513; en M1 aumentan descriptivamente a aproximadamente
+0.462 y 0.534. La coincidencia alineada ronda dos tercios de las
+300 celdas. Esto indica una estructura regional comun, pero tambien
+que imponer continuidad espacial modifica fronteras de forma relevante.
+</div>
+
+<div class="note warning">
+<strong>Lo que todavia NO se afirma:</strong>
+estas tres clases aun no deben etiquetarse automaticamente como
+"costa", "valle" y "cordillera", ni presentarse como microclimas
+prediales. OE3 y OE4 deben evaluar robustez y caracterizar fisicamente
+las zonas antes de asignarles una interpretacion climatologica final.
+</div>
+
+<h2>Accesos directos</h2>
+
+<div class="cards">
+<a class="card" href="{PAGE_K_SELECTION}">
+<strong>Seleccion de K</strong>
+<span>Metricas, estabilidad, fragmentacion y mapas K=2..5</span>
+</a>
+
+<a class="card" href="{PAGE_METHOD_COMPARISON}">
+<strong>Comparacion formal</strong>
+<span>ARI, NMI, coincidencia y mapas de desacuerdo</span>
+</a>
+
+<a class="card" href="{PAGE_M1_PCA}">
+<strong>Sensibilidad M1</strong>
+<span>Como entra el relieve a la representacion PCA</span>
+</a>
+
+<a class="card" href="{PAGE_INDEX}">
+<strong>Volver al mapa metodologico</strong>
+<span>Recorrer OE1 y OE2 desde el inicio</span>
+</a>
+</div>
+"""
+
+    write_page(
+        PAGE_OE2_SUMMARY,
+        "OE2: Resumen e interpretacion",
+        body,
+        (
+            "De la representacion climatica a tres "
+            "macrozonas comparadas entre HAC y SKATER"
+        ),
+    )
 
 
 def cleanup_old_previews() -> None:
@@ -4642,6 +6587,16 @@ def build_all() -> None:
 
     build_map_page()
 
+    build_m1_scenario_page()
+    build_m1_preprocessing_page()
+    build_m1_pca_page()
+    build_m1_hac_page()
+    build_m1_skater_page()
+
+    build_k_selection_page()
+    build_method_comparison_page()
+    build_oe2_summary_page()
+
     build_index_page()
 
 
@@ -4663,6 +6618,24 @@ if __name__ == "__main__":
 
     print()
 
-    print("Comparador HAC y SKATER:")
+    print("Comparador HAC y SKATER M0:")
 
     print(f"http://localhost:8001/outputs/previews/{PAGE_MAP}")
+
+    print()
+
+    print("Seleccion de K:")
+
+    print(f"http://localhost:8001/outputs/previews/{PAGE_K_SELECTION}")
+
+    print()
+
+    print("Comparacion final HAC vs SKATER:")
+
+    print(f"http://localhost:8001/outputs/previews/{PAGE_METHOD_COMPARISON}")
+
+    print()
+
+    print("Resumen final OE2:")
+
+    print(f"http://localhost:8001/outputs/previews/{PAGE_OE2_SUMMARY}")
