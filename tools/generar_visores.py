@@ -36,21 +36,24 @@ PAGE_RAW = "02_(act.1.2-1.3)_era5_raw.html"
 PAGE_PROCESSED = "03_(act.1.4)_era5_procesado.html"
 PAGE_FEATURES = "04_(act.1.5)_m0_features.html"
 
-PAGE_REDUNDANCY = "05_(act.2.1)_redundancia.html"
-PAGE_SELECTED = "06_(act.2.1)_m0_7_variables.html"
-PAGE_ZSCORE = "07_(act.2.1)_m0_zscore.html"
+PAGE_M1 = "05_(act.1.6-1.7)_escenarios_m0_m1.html"
 
-PAGE_PCA = "08_(act.2.2)_pca.html"
-PAGE_HAC = "09_(act.2.3)_hac.html"
-PAGE_SKATER = "10_(act.2.4)_skater.html"
+PAGE_REDUNDANCY = "06_(act.2.1)_m0_redundancia.html"
+PAGE_SELECTED = "07_(act.2.1)_m0_7_variables.html"
+PAGE_ZSCORE = "08_(act.2.1)_m0_zscore.html"
+PAGE_M1_PREP = "09_(act.2.1)_m1_preprocesamiento.html"
 
-PAGE_MAP = "11_(act.2.3-2.4)_mapa_clustering.html"
+PAGE_PCA = "10_(act.2.2)_m0_pca.html"
+PAGE_M1_PCA = "11_(act.2.2)_m1_pca.html"
 
-PAGE_M1 = "12_(act.1.6-1.7)_m1_escenario.html"
-PAGE_M1_PREP = "13_(act.2.1)_m1_preprocesamiento.html"
-PAGE_M1_PCA = "14_(act.2.2)_m1_pca.html"
-PAGE_M1_HAC = "15_(act.2.3)_m1_hac.html"
-PAGE_M1_SKATER = "16_(act.2.4)_m1_skater.html"
+PAGE_HAC = "12_(act.2.3)_m0_hac.html"
+PAGE_M1_HAC = "13_(act.2.3)_m1_hac.html"
+
+PAGE_SKATER = "14_(act.2.4)_m0_skater.html"
+PAGE_M1_SKATER = "15_(act.2.4)_m1_skater.html"
+
+PAGE_MAP = "16_(act.2.3-2.4)_comparacion_m0.html"
+
 PAGE_K_SELECTION = "17_(act.2.5)_seleccion_k.html"
 PAGE_METHOD_COMPARISON = "18_(act.2.6)_comparacion_final.html"
 PAGE_OE2_SUMMARY = "19_oe2_resumen.html"
@@ -68,96 +71,96 @@ NAV_ITEMS = [
     (
         PAGE_INDEX,
         "Inicio",
-        "Resumen del pipeline",
+        "Resumen metodologico",
     ),
     (
         PAGE_GRID,
-        "Act. 1.1",
-        "Grilla espacial",
+        "OE1 - Act. 1.1",
+        "Unidad espacial",
     ),
     (
         PAGE_RAW,
-        "Act. 1.2 y 1.3",
-        "ERA5 RAW",
+        "OE1 - Act. 1.2 y 1.3",
+        "Validacion y extraccion ERA5",
     ),
     (
         PAGE_PROCESSED,
-        "Act. 1.4",
-        "Preprocesamiento",
+        "OE1 - Act. 1.4",
+        "Transformaciones fisicas",
     ),
     (
         PAGE_FEATURES,
-        "Act. 1.5",
-        "Features M0",
+        "OE1 - Act. 1.5",
+        "Features climaticas",
+    ),
+    (
+        PAGE_M1,
+        "OE1 - Act. 1.6 y 1.7",
+        "Topografia y escenarios M0/M1",
     ),
     (
         PAGE_REDUNDANCY,
-        "Act. 2.1",
+        "OE2 - Act. 2.1 M0",
         "Redundancia",
     ),
     (
         PAGE_SELECTED,
-        "Act. 2.1",
+        "OE2 - Act. 2.1 M0",
         "7 variables",
     ),
     (
         PAGE_ZSCORE,
-        "Act. 2.1",
+        "OE2 - Act. 2.1 M0",
         "Z-score",
     ),
     (
+        PAGE_M1_PREP,
+        "OE2 - Act. 2.1 M1",
+        "Seleccion y z-score",
+    ),
+    (
         PAGE_PCA,
-        "Act. 2.2",
-        "PCA",
+        "OE2 - Act. 2.2 M0",
+        "PCA clima",
+    ),
+    (
+        PAGE_M1_PCA,
+        "OE2 - Act. 2.2 M1",
+        "PCA clima + relieve",
     ),
     (
         PAGE_HAC,
-        "Act. 2.3",
+        "OE2 - Act. 2.3 M0",
+        "HAC-Ward",
+    ),
+    (
+        PAGE_M1_HAC,
+        "OE2 - Act. 2.3 M1",
         "HAC-Ward",
     ),
     (
         PAGE_SKATER,
-        "Act. 2.4",
+        "OE2 - Act. 2.4 M0",
+        "SKATER",
+    ),
+    (
+        PAGE_M1_SKATER,
+        "OE2 - Act. 2.4 M1",
         "SKATER",
     ),
     (
         PAGE_MAP,
-        "Comparacion M0",
+        "OE2 - Comparacion M0",
         "HAC vs SKATER",
     ),
     (
-        PAGE_M1,
-        "Act. 1.6 y 1.7",
-        "Escenario M1",
-    ),
-    (
-        PAGE_M1_PREP,
-        "Act. 2.1 M1",
-        "Seleccion y z-score",
-    ),
-    (
-        PAGE_M1_PCA,
-        "Act. 2.2 M1",
-        "PCA",
-    ),
-    (
-        PAGE_M1_HAC,
-        "Act. 2.3 M1",
-        "HAC-Ward",
-    ),
-    (
-        PAGE_M1_SKATER,
-        "Act. 2.4 M1",
-        "SKATER",
-    ),
-    (
         PAGE_K_SELECTION,
-        "Act. 2.5",
+        "OE2 - Act. 2.5",
         "Seleccion de K",
     ),
     (
         PAGE_METHOD_COMPARISON,
-        "Act. 2.6",
+        "OE2 - Act. 2.6",
         "Comparacion final",
     ),
     (
@@ -5657,7 +5660,7 @@ def pca_selected_summary(
 def build_m1_scenario_page() -> None:
     body = f"""
 <h1>
-Act. 1.6 y 1.7: Construccion del escenario M1
+Act. 1.6 y 1.7: Topografia y escenarios M0/M1
 </h1>
 
 <div class="hero">
@@ -5762,7 +5765,7 @@ de cada celda climatica.
 
     write_page(
         PAGE_M1,
-        "Act. 1.6 y 1.7: Escenario M1",
+        "Act. 1.6 y 1.7: Escenarios M0/M1",
         body,
         (
             "Agregar relieve como sensibilidad sin cambiar "
@@ -6535,7 +6538,12 @@ las zonas antes de asignarles una interpretacion climatologica final.
 
 
 def cleanup_old_previews() -> None:
-    old_names = [
+    """
+    Elimina paginas numeradas antiguas antes de regenerar el
+    explorador. Los mapas auxiliares se conservan.
+    """
+
+    legacy_names = {
         "01_grid.html",
         "02_era5_raw.html",
         "03_era5_procesado.html",
@@ -6550,16 +6558,18 @@ def cleanup_old_previews() -> None:
         "era5_raw_1991_2020.html",
         "mapa_m0_hac_skater.html",
         "mapa_(act.2.3-2.4)_m0_hac_skater.html",
-    ]
+    }
 
-    for name in old_names:
-        path = OUT / name
+    for path in OUT.glob("*.html"):
+        name = path.name
 
-        if path.exists():
+        numbered_page = len(name) >= 3 and name[:2].isdigit() and name[2] == "_"
+
+        if numbered_page or name in legacy_names:
             path.unlink()
 
             print(
-                "Eliminado preview antiguo:",
+                "Eliminado preview anterior:",
                 path.relative_to(ROOT),
             )
 
@@ -6572,31 +6582,38 @@ def cleanup_old_previews() -> None:
 def build_all() -> None:
     cleanup_old_previews()
 
+    # OE1
     build_grid_page()
     build_raw_page()
     build_processed_page()
     build_features_page()
+    build_m1_scenario_page()
 
+    # OE2 - Actividad 2.1
     build_redundancy_page()
     build_selected_page()
     build_zscore_page()
-
-    build_pca_page()
-    build_hac_page()
-    build_skater_page()
-
-    build_map_page()
-
-    build_m1_scenario_page()
     build_m1_preprocessing_page()
+
+    # OE2 - Actividad 2.2
+    build_pca_page()
     build_m1_pca_page()
+
+    # OE2 - Actividad 2.3
+    build_hac_page()
     build_m1_hac_page()
+
+    # OE2 - Actividad 2.4
+    build_skater_page()
     build_m1_skater_page()
 
+    # Comparacion y seleccion final
+    build_map_page()
     build_k_selection_page()
     build_method_comparison_page()
     build_oe2_summary_page()
 
+    # El indice se genera al final
     build_index_page()
 
 
