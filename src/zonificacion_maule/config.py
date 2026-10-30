@@ -85,3 +85,9 @@ CLUSTER_K_VALUES = tuple(
         CLUSTER_K_MAX + 1,
     )
 )
+
+
+# Mínimo de observaciones permitido por región SKATER.
+# Se mantiene en 1; los singleton se registran explícitamente
+# y pueden penalizarse en la selección multicriterio de K.
+SKATER_FLOOR = 1
