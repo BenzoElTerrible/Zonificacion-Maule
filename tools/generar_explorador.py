@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,6 +15,13 @@ MAULE_PATH = ROOT / "data" / "processed" / "maule_subdere2023.gpkg"
 
 FIGURE_PATH = ROOT / "outputs" / "figures" / "grid_era5.png"
 MAP_PATH = ROOT / "outputs" / "maps" / "grid_era5_interactivo.html"
+
+ACT12_RUN_DIR = (
+    ROOT / "outputs" / "runs" / "oe1" / "act_1_2" / "era5_2024_b96623f"
+)
+ACT12_QA_PATH = ACT12_RUN_DIR / "annual_qa.csv"
+ACT12_MISSING_PATH = ACT12_RUN_DIR / "missing_by_pixel.csv"
+ACT12_METADATA_PATH = ACT12_RUN_DIR / "metadata.json"
 
 OUTPUT_DIR = ROOT / "outputs" / "explorer"
 OUTPUT_PATH = OUTPUT_DIR / "index.html"
@@ -47,6 +55,9 @@ def main():
             MAULE_PATH,
             FIGURE_PATH,
             MAP_PATH,
+            ACT12_QA_PATH,
+            ACT12_MISSING_PATH,
+            ACT12_METADATA_PATH,
         ]
     )
 
@@ -54,6 +65,12 @@ def main():
 
     with open(METADATA_PATH, encoding="utf-8") as file:
         metadata = json.load(file)
+
+    annual_qa = pd.read_csv(ACT12_QA_PATH)
+    missing_by_pixel = pd.read_csv(ACT12_MISSING_PATH)
+
+    with open(ACT12_METADATA_PATH, encoding="utf-8") as file:
+        act12_metadata = json.load(file)
 
     required_columns = {
         "pixel_id",
@@ -121,6 +138,86 @@ def main():
         escape=True,
     )
 
+
+    act12_domain = act12_metadata["domain"]
+    act12_validation = act12_metadata["validation"]
+    act12_missing = act12_metadata["missing"]
+
+    n_consulted = int(act12_domain["era5_cells"])
+    n_missing_cells = int(missing_by_pixel["pixel_id"].nunique())
+    n_usable = n_consulted - n_missing_cells
+
+    act12_days = int(act12_validation["unique_dates"])
+    act12_expected_rows = int(act12_validation["expected_rows"])
+    act12_actual_rows = int(act12_validation["actual_rows"])
+    act12_duplicates = int(act12_validation["duplicates"])
+    act12_missing_values = int(act12_missing["missing_values_total"])
+    act12_missing_rows = int(act12_missing["rows_with_any_missing"])
+    act12_status = html.escape(str(act12_metadata.get("status", "-")))
+
+    qa_display = annual_qa[
+        [
+            "band",
+            "native_unit",
+            "n_values",
+            "n_missing",
+            "missing_pct",
+            "qa_unit",
+            "qa_min",
+            "qa_max",
+        ]
+    ].copy()
+
+    qa_display["missing_pct"] = qa_display["missing_pct"].round(4)
+    qa_display["qa_min"] = qa_display["qa_min"].round(4)
+    qa_display["qa_max"] = qa_display["qa_max"].round(4)
+
+    act12_qa_html = qa_display.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
+    missing_display = missing_by_pixel.merge(
+        grid[
+            [
+                "pixel_id",
+                "longitude",
+                "latitude",
+                "coverage_pct",
+                "is_boundary",
+            ]
+        ],
+        on="pixel_id",
+        how="left",
+    )
+
+    missing_display = missing_display[
+        [
+            "pixel_id",
+            "longitude",
+            "latitude",
+            "coverage_pct",
+            "is_boundary",
+            "rows_with_any_missing",
+            "missing_values_total",
+        ]
+    ].sort_values("pixel_id")
+
+    missing_display["longitude"] = missing_display["longitude"].round(2)
+    missing_display["latitude"] = missing_display["latitude"].round(2)
+    missing_display["coverage_pct"] = missing_display["coverage_pct"].round(2)
+
+    act12_missing_html = missing_display.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
     files = [
         GRID_PATH,
         GRID_GPKG_PATH,
@@ -128,6 +225,9 @@ def main():
         MAULE_PATH,
         FIGURE_PATH,
         MAP_PATH,
+        ACT12_QA_PATH,
+        ACT12_MISSING_PATH,
+        ACT12_METADATA_PATH,
     ]
 
     file_rows = "\n".join(
@@ -372,6 +472,11 @@ footer {{
         Actividad 1.1<br>
         Unidad espacial
     </a>
+
+    <a class="nav-item" href="#act-1-2">
+        Actividad 1.2<br>
+        Disponibilidad ERA5-Land
+    </a>
 </aside>
 
 <main class="content">
@@ -540,6 +645,105 @@ footer {{
 
     <div class="table-wrapper">
         {table_html}
+    </div>
+</section>
+
+<section id="act-1-2">
+    <h3>Actividad 1.2 — Disponibilidad y validación ERA5-Land</h3>
+
+    <div class="note">
+        Las 353 celdas definidas en la Actividad 1.1 fueron consultadas
+        sin exclusiones previas. El control de calidad detectó
+        automáticamente las celdas sin soporte ERA5-Land.
+        No se aplicó ningún umbral de cobertura regional para eliminarlas.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{n_consulted}</div>
+            <div class="label">Celdas consultadas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{n_usable}</div>
+            <div class="label">Celdas con datos completos</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{n_missing_cells}</div>
+            <div class="label">Sin soporte ERA5-Land</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act12_days}</div>
+            <div class="label">Días validados en 2024</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act12_actual_rows:,}</div>
+            <div class="label">Registros obtenidos</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act12_duplicates}</div>
+            <div class="label">Duplicados</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h3>Resultado del control de calidad anual</h3>
+
+    <table class="meta-table">
+        <tr>
+            <td>Filas esperadas</td>
+            <td><strong>{act12_expected_rows:,}</strong></td>
+        </tr>
+        <tr>
+            <td>Filas obtenidas</td>
+            <td><strong>{act12_actual_rows:,}</strong></td>
+        </tr>
+        <tr>
+            <td>Filas con al menos un faltante</td>
+            <td>{act12_missing_rows:,}</td>
+        </tr>
+        <tr>
+            <td>Valores faltantes totales</td>
+            <td>{act12_missing_values:,}</td>
+        </tr>
+        <tr>
+            <td>Estado registrado por el QA</td>
+            <td><strong>{act12_status}</strong></td>
+        </tr>
+    </table>
+
+    <div class="note">
+        El estado REVIEW_REQUIRED no corresponde a una falla estructural:
+        las 129.198 combinaciones celda-día fueron obtenidas y no existen
+        duplicados. El aviso se debe a las 13 celdas costeras que presentan
+        ausencia persistente de datos ERA5-Land.
+    </div>
+</section>
+
+<section>
+    <h3>QA por variable climática</h3>
+
+    <div class="table-wrapper">
+        {act12_qa_html}
+    </div>
+</section>
+
+<section>
+    <h3>13 celdas sin soporte ERA5-Land</h3>
+
+    <p>
+        Estas celdas fueron descubiertas por el control de calidad después
+        de consultar el dominio completo. Se mantienen en la grilla espacial
+        de 353 celdas, pero no forman parte del dominio climático utilizable.
+    </p>
+
+    <div class="table-wrapper">
+        {act12_missing_html}
     </div>
 </section>
 
