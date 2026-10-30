@@ -30,6 +30,7 @@ OUTPUT_PATH = OUTPUT_DIR / "index.html"
 
 ACT13_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_3"
 ACT14_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_4"
+ACT15_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_5"
 
 
 def human_size(path):
@@ -71,6 +72,10 @@ def latest_run_dir(root):
 def main():
     act13_run_dir = latest_run_dir(ACT13_RUNS_ROOT)
     act14_run_dir = latest_run_dir(ACT14_RUNS_ROOT)
+    act15_run_dir = latest_run_dir(ACT15_RUNS_ROOT)
+
+    act15_qa_path = act15_run_dir / "feature_qa.csv"
+    act15_metadata_path = act15_run_dir / "metadata.json"
 
     act14_qa_path = act14_run_dir / "variable_qa.csv"
     act14_metadata_path = act14_run_dir / "metadata.json"
@@ -95,6 +100,8 @@ def main():
             act13_metadata_path,
             act14_qa_path,
             act14_metadata_path,
+            act15_qa_path,
+            act15_metadata_path,
         ]
     )
 
@@ -119,6 +126,11 @@ def main():
 
     with open(act14_metadata_path, encoding="utf-8") as file:
         act14_metadata = json.load(file)
+
+    act15_qa = pd.read_csv(act15_qa_path)
+
+    with open(act15_metadata_path, encoding="utf-8") as file:
+        act15_metadata = json.load(file)
 
     required_columns = {
         "pixel_id",
@@ -383,6 +395,42 @@ def main():
             qa14_display[col] = qa14_display[col].round(4)
 
     act14_qa_html = qa14_display.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
+
+    # --------------------------------------------------------
+    # ACTIVIDAD 1.5
+    # --------------------------------------------------------
+
+    act15_summary = act15_metadata["feature_qa"]
+
+    act15_rows = int(act15_summary["rows"])
+    act15_pixels = int(act15_summary["unique_pixels"])
+    act15_feature_count = int(act15_summary["feature_count"])
+    act15_missing = int(act15_summary["missing_values"])
+    act15_infinite = int(act15_summary["infinite_values"])
+    act15_duplicates = int(act15_summary["duplicated_pixels"])
+
+    act15_status = html.escape(
+        str(act15_metadata.get("status", "-"))
+    )
+
+    act15_source_run = html.escape(
+        str(act15_metadata.get("source_run", "-"))
+    )
+
+    qa15_display = act15_qa.copy()
+
+    for col in ["min", "p01", "median", "mean", "p99", "max"]:
+        if col in qa15_display.columns:
+            qa15_display[col] = qa15_display[col].round(4)
+
+    act15_qa_html = qa15_display.to_html(
         index=False,
         border=0,
         classes="data-table",
@@ -722,6 +770,10 @@ footer {{
     <a class="nav-item" href="#act-1-4">
         Actividad 1.4<br>
         Transformaciones físicas
+    </a>
+    <a class="nav-item" href="#act-1-5">
+        Actividad 1.5<br>
+        Descriptores climáticos
     </a>
 </aside>
 
@@ -1244,6 +1296,100 @@ footer {{
             <td><strong>{act14_status}</strong></td>
         </tr>
     </table>
+</section>
+
+<section id="act-1-5">
+    <h3>Actividad 1.5 — Descriptores climatológicos</h3>
+
+    <div class="note">
+        Los 30 años de observaciones diarias fueron resumidos
+        en una matriz climática con una fila por cada celda
+        ERA5-Land disponible.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act15_rows}</div>
+            <div class="label">Celdas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act15_feature_count}</div>
+            <div class="label">Descriptores</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act15_missing}</div>
+            <div class="label">Missing</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act15_infinite}</div>
+            <div class="label">Infinitos</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act15_duplicates}</div>
+            <div class="label">Píxeles duplicados</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act15_status}</div>
+            <div class="label">Estado QA</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h3>Matriz climática</h3>
+
+    <div class="note">
+        Cada una de las 340 celdas queda representada por
+        15 variables descriptivas de temperatura, precipitación,
+        radiación, humedad atmosférica y viento.
+        Esta matriz será la entrada del análisis multivariado
+        del Objetivo Específico 2.
+    </div>
+
+    <table class="meta-table">
+        <tr>
+            <td>Filas</td>
+            <td>{act15_rows}</td>
+        </tr>
+
+        <tr>
+            <td>Pixel ID únicos</td>
+            <td>{act15_pixels}</td>
+        </tr>
+
+        <tr>
+            <td>Descriptores</td>
+            <td>{act15_feature_count}</td>
+        </tr>
+
+        <tr>
+            <td>Baseline procesado de origen</td>
+            <td><code>{act15_source_run}</code></td>
+        </tr>
+    </table>
+</section>
+
+<section>
+    <h3>Distribución de los descriptores</h3>
+
+    <div class="table-wrapper">
+        {act15_qa_html}
+    </div>
+</section>
+
+<section>
+    <h3>Resultado</h3>
+
+    <div class="note">
+        La matriz final contiene {act15_rows} celdas y
+        {act15_feature_count} descriptores, sin valores faltantes,
+        infinitos ni píxeles duplicados.
+    </div>
 </section>
 
 <footer>
