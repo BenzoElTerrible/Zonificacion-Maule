@@ -3,56 +3,71 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import geopandas as gpd
+
+import matplotlib
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy.cluster.hierarchy import cut_tree, dendrogram, linkage
-from sklearn.metrics import davies_bouldin_score, silhouette_score
 
-from zonificacion_maule.era5 import get_git_info
+from scipy.cluster.hierarchy import (
+    cut_tree,
+    dendrogram,
+    linkage,
+)
 
-# ============================================================
-# CONFIGURACIÓN
-# ============================================================
+from sklearn.metrics import (
+    davies_bouldin_score,
+    silhouette_score,
+)
+
+from zonificacion_maule.config import (
+    CLUSTER_K_VALUES,
+)
+
+from zonificacion_maule.era5 import (
+    get_git_info,
+)
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
-SOURCE_RUN_ID = "m0_pca_948f2de"
+ACT22_RUNS_ROOT = (
+    ROOT
+    / "outputs"
+    / "runs"
+    / "oe2"
+    / "act_2_2"
+)
 
-SOURCE_PATH = (
+GRID_PATH = (
+    ROOT
+    / "data"
+    / "processed"
+    / "grid_era5.gpkg"
+)
+
+PROCESSED_ROOT = (
     ROOT
     / "data"
     / "processed"
     / "m0"
-    / "act_2_2"
-    / SOURCE_RUN_ID
-    / "m0_pca_scores.parquet"
+    / "act_2_3"
 )
 
-GRID_PATH = ROOT / "data" / "processed" / "grid_era5.gpkg"
-
-PROCESSED_ROOT = ROOT / "data" / "processed" / "m0" / "act_2_3"
-
-RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_3"
-
-PC_COLUMNS = [
-    "PC1",
-    "PC2",
-    "PC3",
-]
-
-K_VALUES = list(
-    range(
-        2,
-        11,
-    )
+RUNS_ROOT = (
+    ROOT
+    / "outputs"
+    / "runs"
+    / "oe2"
+    / "act_2_3"
 )
 
 
 # ============================================================
 # UTILIDADES
 # ============================================================
-
 
 def write_json(path, data):
     path.parent.mkdir(
@@ -74,138 +89,294 @@ def write_json(path, data):
 
 
 def relative_path(path):
-    return str(path.relative_to(ROOT))
+    return str(
+        path.relative_to(ROOT)
+    )
 
 
 # ============================================================
-# CARGA Y QA
+# RESOLVER PCA ACTUAL
 # ============================================================
 
+def resolve_pca_source():
+    candidates = []
 
-def load_pca_scores():
-    if not SOURCE_PATH.exists():
-        raise FileNotFoundError(f"No existe el dataset PCA esperado: {SOURCE_PATH}")
+    for metadata_path in (
+        ACT22_RUNS_ROOT.glob(
+            "m0_pca_*/metadata.json"
+        )
+    ):
+        with open(
+            metadata_path,
+            encoding="utf-8",
+        ) as file:
+            metadata = json.load(file)
 
-    print()
-    print("CARGANDO SCORES PCA")
-    print("===================")
-    print(SOURCE_PATH)
+        if metadata.get("status") != "PASS":
+            continue
 
-    data = pd.read_parquet(SOURCE_PATH)
+        if metadata.get("activity") != "2.2":
+            continue
 
-    required = [
+        candidates.append(
+            (
+                metadata_path.stat().st_mtime,
+                metadata_path,
+                metadata,
+            )
+        )
+
+    if not candidates:
+        raise FileNotFoundError(
+            "No existe un run PASS "
+            "de PCA en Actividad 2.2."
+        )
+
+    (
+        _mtime,
+        metadata_path,
+        metadata,
+    ) = max(
+        candidates,
+        key=lambda item: item[0],
+    )
+
+    scores_path = (
+        ROOT
+        / metadata[
+            "selected_scores_parquet"
+        ]
+    )
+
+    if not scores_path.exists():
+        raise FileNotFoundError(
+            scores_path
+        )
+
+    pc_columns = list(
+        metadata["pca"][
+            "selected_components"
+        ]
+    )
+
+    expected_rows = int(
+        metadata["pca_qa"]["rows"]
+    )
+
+    variance_retained = float(
+        metadata["pca"][
+            "cumulative_variance_selected"
+        ]
+    )
+
+    return {
+        "metadata_path": metadata_path,
+        "metadata": metadata,
+        "source_run": metadata["run_id"],
+        "scores_path": scores_path,
+        "pc_columns": pc_columns,
+        "expected_rows": expected_rows,
+        "variance_retained": (
+            variance_retained
+        ),
+    }
+
+
+# ============================================================
+# CARGA + QA
+# ============================================================
+
+def load_scores(source):
+    data = pd.read_parquet(
+        source["scores_path"]
+    )
+
+    required = {
         "pixel_id",
-        "longitude",
-        "latitude",
-        *PC_COLUMNS,
-    ]
+        *source["pc_columns"],
+    }
 
-    missing = set(required) - set(data.columns)
+    missing = (
+        required
+        - set(data.columns)
+    )
 
     if missing:
-        raise RuntimeError(f"Faltan columnas requeridas: {sorted(missing)}")
+        raise RuntimeError(
+            "Faltan columnas PCA: "
+            f"{sorted(missing)}"
+        )
 
     return data
 
 
-def validate_input(data):
-    values = data[PC_COLUMNS]
+def validate_input(
+    data,
+    source,
+):
+    pc_columns = (
+        source["pc_columns"]
+    )
+
+    expected_rows = (
+        source["expected_rows"]
+    )
+
+    values = data[
+        pc_columns
+    ]
 
     qa = {
-        "rows": len(data),
-        "unique_pixels": int(data["pixel_id"].nunique()),
-        "dimensions": len(PC_COLUMNS),
-        "missing_values": int(values.isna().sum().sum()),
-        "infinite_values": int(np.isinf(values.to_numpy()).sum()),
-        "duplicated_pixels": int(data["pixel_id"].duplicated().sum()),
+        "rows": int(len(data)),
+        "unique_pixels": int(
+            data["pixel_id"].nunique()
+        ),
+        "dimensions": int(
+            len(pc_columns)
+        ),
+        "missing_values": int(
+            values.isna().sum().sum()
+        ),
+        "infinite_values": int(
+            np.isinf(
+                values.to_numpy()
+            ).sum()
+        ),
+        "duplicated_pixels": int(
+            data[
+                "pixel_id"
+            ].duplicated().sum()
+        ),
     }
 
-    if qa["rows"] != 300:
-        raise RuntimeError("Se esperaban 300 celdas")
+    if qa["rows"] != expected_rows:
+        raise RuntimeError(
+            "HAC no recibió todas las "
+            "celdas provenientes del PCA."
+        )
 
-    if qa["unique_pixels"] != 300:
-        raise RuntimeError("Se esperaban 300 pixel_id únicos")
+    if (
+        qa["unique_pixels"]
+        != expected_rows
+    ):
+        raise RuntimeError(
+            "HAC no recibió todos los "
+            "pixel_id del PCA."
+        )
 
-    if qa["missing_values"] != 0:
-        raise RuntimeError("Existen valores faltantes")
+    if qa["missing_values"]:
+        raise RuntimeError(
+            "Existen missing values."
+        )
 
-    if qa["infinite_values"] != 0:
-        raise RuntimeError("Existen valores infinitos")
+    if qa["infinite_values"]:
+        raise RuntimeError(
+            "Existen valores infinitos."
+        )
 
-    if qa["duplicated_pixels"] != 0:
-        raise RuntimeError("Existen pixel_id duplicados")
+    if qa["duplicated_pixels"]:
+        raise RuntimeError(
+            "Existen pixel_id duplicados."
+        )
 
     return qa
 
 
 # ============================================================
-# HAC-WARD
+# MÉTRICAS
 # ============================================================
-
-
-def fit_hac(data):
-    x = data[PC_COLUMNS].to_numpy()
-
-    linkage_matrix = linkage(
-        x,
-        method="ward",
-        metric="euclidean",
-        optimal_ordering=True,
-    )
-
-    return (
-        x,
-        linkage_matrix,
-    )
-
 
 def calculate_wss(
     x,
     labels,
 ):
-    wss = 0.0
+    total = 0.0
 
-    for cluster in np.unique(labels):
-        cluster_points = x[labels == cluster]
-
-        centroid = cluster_points.mean(axis=0)
-
-        differences = cluster_points - centroid
-
-        wss += float(np.sum(differences**2))
-
-    return wss
-
-
-def evaluate_partitions(
-    data,
-    x,
-    linkage_matrix,
-):
-    labels_table = data[
-        [
-            "pixel_id",
-            "longitude",
-            "latitude",
+    for cluster in np.unique(
+        labels
+    ):
+        points = x[
+            labels == cluster
         ]
+
+        centroid = points.mean(
+            axis=0
+        )
+
+        total += float(
+            np.sum(
+                (
+                    points
+                    - centroid
+                )
+                ** 2
+            )
+        )
+
+    return total
+
+
+# ============================================================
+# HAC WARD
+# ============================================================
+
+def evaluate_hac(
+    data,
+    source,
+):
+    pc_columns = (
+        source["pc_columns"]
+    )
+
+    x = data[
+        pc_columns
+    ].to_numpy()
+
+    linkage_matrix = linkage(
+        x,
+        method="ward",
+        metric="euclidean",
+    )
+
+    labels_table = data[
+        ["pixel_id"]
     ].copy()
 
-    rows = []
+    metric_rows = []
 
-    for k in K_VALUES:
-        labels_zero_based = cut_tree(
-            linkage_matrix,
-            n_clusters=k,
-        ).reshape(-1)
+    valid_k_values = [
+        int(k)
+        for k in CLUSTER_K_VALUES
+        if 1 < int(k) < len(data)
+    ]
 
-        labels = labels_zero_based + 1
+    if not valid_k_values:
+        raise RuntimeError(
+            "No existen valores K válidos."
+        )
 
-        unique_clusters = np.unique(labels)
+    for k in valid_k_values:
+        labels = (
+            cut_tree(
+                linkage_matrix,
+                n_clusters=k,
+            )
+            .reshape(-1)
+            .astype(int)
+            + 1
+        )
 
-        actual_k = len(unique_clusters)
+        actual_k = int(
+            np.unique(
+                labels
+            ).size
+        )
 
         if actual_k != k:
-            raise RuntimeError(f"Número inesperado de clusters para K={k}: {actual_k}")
+            raise RuntimeError(
+                f"K={k}: HAC produjo "
+                f"{actual_k} clusters."
+            )
 
         silhouette = float(
             silhouette_score(
@@ -227,92 +398,157 @@ def evaluate_partitions(
             labels=labels,
         )
 
-        cluster_sizes = pd.Series(labels).value_counts().sort_index()
+        sizes = (
+            pd.Series(labels)
+            .value_counts()
+        )
 
-        min_cluster_size = int(cluster_sizes.min())
+        labels_table[
+            f"hac_k{k}"
+        ] = labels
 
-        max_cluster_size = int(cluster_sizes.max())
-
-        singleton_clusters = int((cluster_sizes == 1).sum())
-
-        labels_table[f"hac_k{k}"] = labels
-
-        rows.append(
+        metric_rows.append(
             {
-                "k": int(k),
-                "silhouette": (silhouette),
-                "davies_bouldin": (davies_bouldin),
-                "wss": float(wss),
-                "min_cluster_size": (min_cluster_size),
-                "max_cluster_size": (max_cluster_size),
-                "singleton_clusters": (singleton_clusters),
+                "k": k,
+                "silhouette": (
+                    silhouette
+                ),
+                "davies_bouldin": (
+                    davies_bouldin
+                ),
+                "wss": wss,
+                "min_cluster_size": int(
+                    sizes.min()
+                ),
+                "max_cluster_size": int(
+                    sizes.max()
+                ),
+                "singleton_clusters": int(
+                    (sizes == 1).sum()
+                ),
             }
         )
 
-    metrics = pd.DataFrame(rows)
+    metrics = pd.DataFrame(
+        metric_rows
+    )
 
     return (
+        linkage_matrix,
         labels_table,
         metrics,
+        valid_k_values,
     )
 
 
 # ============================================================
-# LINKAGE COMO TABLA
+# PRODUCTO ESPACIAL
 # ============================================================
 
-
-def build_linkage_table(
-    linkage_matrix,
+def build_spatial_labels(
+    labels_table,
+    expected_rows,
 ):
-    return pd.DataFrame(
-        linkage_matrix,
-        columns=[
-            "child_1",
-            "child_2",
-            "distance",
-            "sample_count",
-        ],
+    if not GRID_PATH.exists():
+        raise FileNotFoundError(
+            GRID_PATH
+        )
+
+    grid = gpd.read_file(
+        GRID_PATH
     )
+
+    if "pixel_id" not in grid.columns:
+        raise RuntimeError(
+            "La grilla no contiene pixel_id."
+        )
+
+    grid = (
+        grid[
+            [
+                "pixel_id",
+                "geometry",
+            ]
+        ]
+        .drop_duplicates(
+            subset="pixel_id"
+        )
+        .copy()
+    )
+
+    spatial = grid.merge(
+        labels_table,
+        on="pixel_id",
+        how="inner",
+        validate="one_to_one",
+    )
+
+    spatial = spatial.sort_values(
+        "pixel_id"
+    ).reset_index(
+        drop=True
+    )
+
+    if len(spatial) != expected_rows:
+        raise RuntimeError(
+            "El join espacial HAC no "
+            "conservó el dominio PCA."
+        )
+
+    invalid = int(
+        (
+            ~spatial.geometry.is_valid
+        ).sum()
+    )
+
+    if invalid:
+        raise RuntimeError(
+            f"Geometrías inválidas: "
+            f"{invalid}"
+        )
+
+    return spatial
 
 
 # ============================================================
 # FIGURAS
 # ============================================================
 
-
 def save_dendrogram(
     linkage_matrix,
     output_path,
 ):
-    figure, axis = plt.subplots(figsize=(14, 7))
+    fig, ax = plt.subplots(
+        figsize=(12, 7)
+    )
 
     dendrogram(
         linkage_matrix,
         no_labels=True,
-        ax=axis,
+        ax=ax,
     )
 
-    axis.set_title("HAC-Ward - M0 climático")
-
-    axis.set_xlabel("Celdas ERA5-Land")
-
-    axis.set_ylabel("Distancia Ward")
-
-    axis.grid(
-        axis="y",
-        alpha=0.2,
+    ax.set_title(
+        "HAC-Ward — dendrograma"
     )
 
-    figure.tight_layout()
+    ax.set_xlabel(
+        "Celdas"
+    )
 
-    figure.savefig(
+    ax.set_ylabel(
+        "Distancia Ward"
+    )
+
+    fig.tight_layout()
+
+    fig.savefig(
         output_path,
         dpi=220,
         bbox_inches="tight",
     )
 
-    plt.close(figure)
+    plt.close(fig)
 
 
 def save_metric_plot(
@@ -322,80 +558,51 @@ def save_metric_plot(
     title,
     output_path,
 ):
-    figure, axis = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(
+        figsize=(8, 5)
+    )
 
-    axis.plot(
+    ax.plot(
         metrics["k"],
         metrics[column],
         marker="o",
     )
 
-    axis.set_xticks(K_VALUES)
+    ax.set_xticks(
+        metrics["k"]
+    )
 
-    axis.set_xlabel("Número de clusters K")
+    ax.set_xlabel(
+        "Número de clusters K"
+    )
 
-    axis.set_ylabel(ylabel)
+    ax.set_ylabel(
+        ylabel
+    )
 
-    axis.set_title(title)
+    ax.set_title(
+        title
+    )
 
-    axis.grid(alpha=0.25)
+    ax.grid(
+        alpha=0.25
+    )
 
-    figure.tight_layout()
+    fig.tight_layout()
 
-    figure.savefig(
+    fig.savefig(
         output_path,
         dpi=220,
         bbox_inches="tight",
     )
 
-    plt.close(figure)
-
-
-# ============================================================
-# MAPAS
-# ============================================================
-
-
-def build_spatial_labels(
-    labels_table,
-):
-    if not GRID_PATH.exists():
-        raise FileNotFoundError(f"No existe la grilla espacial: {GRID_PATH}")
-
-    grid = gpd.read_file(GRID_PATH)
-
-    if "pixel_id" not in grid.columns:
-        raise RuntimeError("grid_era5.gpkg no contiene pixel_id")
-
-    grid = grid.drop_duplicates(
-        subset=[
-            "pixel_id",
-        ]
-    )
-
-    label_columns = [
-        "pixel_id",
-        *[f"hac_k{k}" for k in K_VALUES],
-    ]
-
-    spatial = grid.merge(
-        labels_table[label_columns],
-        on="pixel_id",
-        how="inner",
-        validate="one_to_one",
-    )
-
-    if len(spatial) != 300:
-        raise RuntimeError(
-            f"El join espacial HAC no produjo 300 celdas. Obtenidas={len(spatial)}"
-        )
-
-    return spatial
+    plt.close(fig)
 
 
 def save_cluster_maps(
     spatial,
     maps_dir,
+    k_values,
 ):
     maps_dir.mkdir(
         parents=True,
@@ -404,12 +611,17 @@ def save_cluster_maps(
 
     generated = []
 
-    for k in K_VALUES:
+    for k in k_values:
         column = f"hac_k{k}"
 
-        path = maps_dir / f"hac_k{k}.png"
+        path = (
+            maps_dir
+            / f"hac_k{k}.png"
+        )
 
-        figure, axis = plt.subplots(figsize=(8, 9))
+        fig, ax = plt.subplots(
+            figsize=(8, 9)
+        )
 
         spatial.plot(
             column=column,
@@ -417,24 +629,28 @@ def save_cluster_maps(
             legend=True,
             edgecolor="black",
             linewidth=0.25,
-            ax=axis,
+            ax=ax,
         )
 
-        axis.set_title(f"HAC-Ward M0 climático\nK = {k}")
+        ax.set_title(
+            f"HAC-Ward\nK = {k}"
+        )
 
-        axis.set_axis_off()
+        ax.set_axis_off()
 
-        figure.tight_layout()
+        fig.tight_layout()
 
-        figure.savefig(
+        fig.savefig(
             path,
             dpi=220,
             bbox_inches="tight",
         )
 
-        plt.close(figure)
+        plt.close(fig)
 
-        generated.append(path)
+        generated.append(
+            path
+        )
 
     return generated
 
@@ -443,78 +659,83 @@ def save_cluster_maps(
 # REPORTE
 # ============================================================
 
-
 def write_report(
     path,
     run_id,
-    git_info,
+    source,
     input_qa,
     metrics,
 ):
-    best_silhouette_row = metrics.loc[metrics["silhouette"].idxmax()]
+    best_silhouette = (
+        metrics.loc[
+            metrics[
+                "silhouette"
+            ].idxmax()
+        ]
+    )
 
-    best_db_row = metrics.loc[metrics["davies_bouldin"].idxmin()]
+    best_db = (
+        metrics.loc[
+            metrics[
+                "davies_bouldin"
+            ].idxmin()
+        ]
+    )
 
     lines = [
         "# OE2 - Actividad 2.3",
         "",
-        "# HAC-Ward sobre M0 climático",
+        "# HAC-Ward",
         "",
         f"Run: `{run_id}`",
         "",
         "## Fuente",
         "",
-        f"- Run PCA: `{SOURCE_RUN_ID}`",
-        "- Escenario: M0 climate-only.",
-        "- Celdas: 300.",
-        "- Espacio de clustering: PC1, PC2 y PC3.",
-        "- Varianza PCA retenida: 95.31%.",
-        "",
-        "## Configuración",
-        "",
-        "- Método: Hierarchical Agglomerative Clustering.",
-        "- Linkage: Ward.",
-        "- Distancia: Euclidiana.",
-        "- K explorado: 2 a 10.",
         (
-            "- Se construye una única jerarquía HAC y "
-            "posteriormente se corta para cada K."
+            f"- PCA: "
+            f"`{source['source_run']}`"
+        ),
+        (
+            f"- Celdas: "
+            f"{input_qa['rows']}"
+        ),
+        (
+            f"- Componentes PCA: "
+            + ", ".join(
+                source[
+                    "pc_columns"
+                ]
+            )
+        ),
+        (
+            "- Varianza PCA retenida: "
+            f"{source['variance_retained'] * 100:.2f}%"
         ),
         "",
-        "## Importante",
+        "## Método",
+        "",
+        "- Clustering jerárquico aglomerativo.",
+        "- Linkage Ward.",
+        "- Distancia euclidiana.",
+        "- K no seleccionado en esta actividad.",
+        "",
+        "## Métricas por K",
         "",
         (
-            "Los scores PCA no se reestandarizan. "
-            "De esta manera se conserva la geometría "
-            "del espacio PCA retenido y la contribución "
-            "relativa de cada componente."
+            "| K | Silhouette | "
+            "Davies-Bouldin | WSS |"
         ),
-        "",
-        "## QA entrada",
-        "",
-        f"- Filas: {input_qa['rows']}",
-        (f"- Pixel ID únicos: {input_qa['unique_pixels']}"),
-        (f"- Dimensiones PCA: {input_qa['dimensions']}"),
-        (f"- Missing values: {input_qa['missing_values']}"),
-        "",
-        "## Métricas K=2..10",
-        "",
-        (
-            "| K | Silhouette | Davies-Bouldin | "
-            "WSS | Min cluster | Max cluster | Singletons |"
-        ),
-        ("|---:|---:|---:|---:|---:|---:|---:|"),
+        "|---:|---:|---:|---:|",
     ]
 
-    for row in metrics.itertuples(index=False):
+    for row in metrics.itertuples(
+        index=False
+    ):
         lines.append(
             f"| {row.k} "
             f"| {row.silhouette:.4f} "
             f"| {row.davies_bouldin:.4f} "
-            f"| {row.wss:.4f} "
-            f"| {row.min_cluster_size} "
-            f"| {row.max_cluster_size} "
-            f"| {row.singleton_clusters} |"
+            f"| {row.wss:.4f} |"
         )
 
     lines.extend(
@@ -523,42 +744,20 @@ def write_report(
             "## Óptimos individuales",
             "",
             (
-                "- Mayor Silhouette: "
-                f"K={int(best_silhouette_row['k'])} "
-                f"({best_silhouette_row['silhouette']:.4f})."
+                "- Mejor Silhouette: "
+                f"K={int(best_silhouette['k'])}, "
+                f"{best_silhouette['silhouette']:.4f}."
             ),
             (
-                "- Menor Davies-Bouldin: "
-                f"K={int(best_db_row['k'])} "
-                f"({best_db_row['davies_bouldin']:.4f})."
+                "- Mejor Davies-Bouldin: "
+                f"K={int(best_db['k'])}, "
+                f"{best_db['davies_bouldin']:.4f}."
             ),
-            "",
-            "## Selección de K",
-            "",
-            ("En esta actividad NO se fija automáticamente un K final."),
             "",
             (
-                "La selección debe integrar las métricas "
-                "internas, el comportamiento de WSS, "
-                "la distribución de tamaños, los mapas, "
-                "la coherencia espacial y la interpretación "
-                "climática. Posteriormente se contrastará "
-                "también con SKATER."
+                "Estos óptimos no constituyen "
+                "la selección final de K."
             ),
-            "",
-            "## Nota espacial",
-            "",
-            (
-                "HAC-Ward no incorpora restricciones "
-                "de contigüidad espacial. Por lo tanto, "
-                "un mismo cluster puede aparecer en varios "
-                "componentes espaciales separados. Esto no "
-                "constituye por sí solo un error, sino una "
-                "propiedad relevante para la comparación "
-                "posterior con SKATER."
-            ),
-            "",
-            "## Estado",
             "",
             "**PASS**",
             "",
@@ -575,28 +774,43 @@ def write_report(
 # MAIN
 # ============================================================
 
-
 def main():
     print()
     print("OE2 - ACTIVIDAD 2.3")
-    print("HAC-WARD M0 CLIMÁTICO")
-    print("=====================")
+    print("HAC-WARD")
+    print("========")
 
     git_info = get_git_info()
 
-    commit = git_info["commit"] or "unknown"
+    short_commit = (
+        git_info["commit"][:7]
+        if git_info["commit"]
+        else "unknown"
+    )
 
-    short_commit = commit[:7]
+    run_id = (
+        f"m0_hac_{short_commit}"
+    )
 
-    run_id = f"m0_hac_{short_commit}"
+    data_dir = (
+        PROCESSED_ROOT
+        / run_id
+    )
 
-    data_dir = PROCESSED_ROOT / run_id
+    run_dir = (
+        RUNS_ROOT
+        / run_id
+    )
 
-    run_dir = RUNS_ROOT / run_id
+    figures_dir = (
+        run_dir
+        / "figures"
+    )
 
-    figures_dir = run_dir / "figures"
-
-    maps_dir = figures_dir / "maps"
+    maps_dir = (
+        figures_dir
+        / "maps"
+    )
 
     data_dir.mkdir(
         parents=True,
@@ -613,103 +827,176 @@ def main():
         exist_ok=True,
     )
 
+    source = resolve_pca_source()
+
     print()
-    print(f"Run ID: {run_id}")
+    print("FUENTE")
+    print("======")
 
-    print(f"Commit: {git_info['commit']}")
+    print(
+        f"PCA: "
+        f"{source['source_run']}"
+    )
 
-    print(f"Branch: {git_info['branch']}")
+    print(
+        f"Scores: "
+        f"{source['scores_path']}"
+    )
 
-    data = load_pca_scores()
+    print(
+        f"Celdas esperadas: "
+        f"{source['expected_rows']}"
+    )
 
-    input_qa = validate_input(data)
+    print(
+        "PCs: "
+        + ", ".join(
+            source[
+                "pc_columns"
+            ]
+        )
+    )
+
+    print(
+        "Varianza retenida: "
+        f"{source['variance_retained'] * 100:.2f}%"
+    )
+
+    data = load_scores(
+        source
+    )
+
+    input_qa = validate_input(
+        data,
+        source,
+    )
 
     print()
     print("QA ENTRADA")
     print("==========")
 
-    for key, value in input_qa.items():
-        print(f"{key}: {value}")
+    for key, value in (
+        input_qa.items()
+    ):
+        print(
+            f"{key}: {value}"
+        )
 
     print()
-    print("CONSTRUYENDO JERARQUÍA WARD")
-    print("===========================")
+    print("EVALUANDO HAC")
+    print("=============")
 
     (
-        x,
         linkage_matrix,
-    ) = fit_hac(data)
-
-    print(f"Fusiones jerárquicas: {len(linkage_matrix)}")
-
-    print()
-    print("EVALUANDO K = 2..10")
-    print("===================")
-
-    (
         labels_table,
         metrics,
-    ) = evaluate_partitions(
-        data=data,
-        x=x,
-        linkage_matrix=(linkage_matrix),
+        k_values,
+    ) = evaluate_hac(
+        data,
+        source,
     )
 
     print()
     print("MÉTRICAS HAC")
     print("============")
 
-    print(metrics.to_string(index=False))
+    print(
+        metrics.to_string(
+            index=False
+        )
+    )
 
-    best_silhouette = metrics.loc[metrics["silhouette"].idxmax()]
+    best_silhouette = (
+        metrics.loc[
+            metrics[
+                "silhouette"
+            ].idxmax()
+        ]
+    )
 
-    best_db = metrics.loc[metrics["davies_bouldin"].idxmin()]
+    best_db = (
+        metrics.loc[
+            metrics[
+                "davies_bouldin"
+            ].idxmin()
+        ]
+    )
 
     print()
     print("ÓPTIMOS INDIVIDUALES")
     print("====================")
 
     print(
-        "Mejor Silhouette: "
+        "Silhouette: "
         f"K={int(best_silhouette['k'])}, "
         f"{best_silhouette['silhouette']:.6f}"
     )
 
     print(
-        f"Mejor Davies-Bouldin: K={int(best_db['k'])}, {best_db['davies_bouldin']:.6f}"
+        "Davies-Bouldin: "
+        f"K={int(best_db['k'])}, "
+        f"{best_db['davies_bouldin']:.6f}"
     )
 
-    # --------------------------------------------------------
-    # Rutas
-    # --------------------------------------------------------
+    labels_parquet_path = (
+        data_dir
+        / "hac_labels.parquet"
+    )
 
-    labels_parquet_path = data_dir / "hac_labels.parquet"
+    labels_csv_path = (
+        data_dir
+        / "hac_labels.csv"
+    )
 
-    labels_csv_path = data_dir / "hac_labels.csv"
+    labels_gpkg_path = (
+        data_dir
+        / "hac_labels.gpkg"
+    )
 
-    labels_gpkg_path = data_dir / "hac_labels.gpkg"
+    metrics_path = (
+        run_dir
+        / "hac_metrics.csv"
+    )
 
-    metrics_path = run_dir / "hac_metrics.csv"
+    linkage_path = (
+        run_dir
+        / "linkage_matrix.npy"
+    )
 
-    linkage_path = run_dir / "linkage_matrix.csv"
+    dendrogram_path = (
+        figures_dir
+        / "dendrogram.png"
+    )
 
-    dendrogram_path = figures_dir / "dendrogram.png"
+    silhouette_path = (
+        figures_dir
+        / "silhouette_vs_k.png"
+    )
 
-    silhouette_path = figures_dir / "silhouette_vs_k.png"
+    db_path = (
+        figures_dir
+        / "davies_bouldin_vs_k.png"
+    )
 
-    db_path = figures_dir / "davies_bouldin_vs_k.png"
+    wss_path = (
+        figures_dir
+        / "wss_vs_k.png"
+    )
 
-    wss_path = figures_dir / "wss_vs_k.png"
+    metadata_path = (
+        run_dir
+        / "metadata.json"
+    )
 
-    metadata_path = run_dir / "metadata.json"
+    manifest_path = (
+        run_dir
+        / "manifest.json"
+    )
 
-    manifest_path = run_dir / "manifest.json"
-
-    report_path = run_dir / "report.md"
-
-    # --------------------------------------------------------
-    # Guardar tablas
-    # --------------------------------------------------------
+    report_path = (
+        run_dir
+        / "report.md"
+    )
 
     labels_table.to_parquet(
         labels_parquet_path,
@@ -726,55 +1013,48 @@ def main():
         index=False,
     )
 
-    linkage_table = build_linkage_table(linkage_matrix)
-
-    linkage_table.to_csv(
+    np.save(
         linkage_path,
-        index=False,
+        linkage_matrix,
     )
-
-    # --------------------------------------------------------
-    # Figuras
-    # --------------------------------------------------------
 
     save_dendrogram(
-        linkage_matrix=(linkage_matrix),
-        output_path=(dendrogram_path),
+        linkage_matrix,
+        dendrogram_path,
     )
 
     save_metric_plot(
-        metrics=metrics,
-        column="silhouette",
-        ylabel="Silhouette",
-        title=("HAC-Ward M0 - Silhouette"),
-        output_path=(silhouette_path),
+        metrics,
+        "silhouette",
+        "Silhouette",
+        "HAC-Ward — Silhouette",
+        silhouette_path,
     )
 
     save_metric_plot(
-        metrics=metrics,
-        column="davies_bouldin",
-        ylabel="Davies-Bouldin",
-        title=("HAC-Ward M0 - Davies-Bouldin"),
-        output_path=(db_path),
+        metrics,
+        "davies_bouldin",
+        "Davies-Bouldin",
+        "HAC-Ward — Davies-Bouldin",
+        db_path,
     )
 
     save_metric_plot(
-        metrics=metrics,
-        column="wss",
-        ylabel=("Within-cluster sum of squares"),
-        title=("HAC-Ward M0 - WSS"),
-        output_path=(wss_path),
+        metrics,
+        "wss",
+        "Within-cluster sum of squares",
+        "HAC-Ward — WSS",
+        wss_path,
     )
-
-    # --------------------------------------------------------
-    # Producto espacial
-    # --------------------------------------------------------
 
     print()
     print("GENERANDO PRODUCTO ESPACIAL")
     print("===========================")
 
-    spatial = build_spatial_labels(labels_table)
+    spatial = build_spatial_labels(
+        labels_table,
+        source["expected_rows"],
+    )
 
     if labels_gpkg_path.exists():
         labels_gpkg_path.unlink()
@@ -784,47 +1064,102 @@ def main():
         driver="GPKG",
     )
 
-    generated_maps = save_cluster_maps(
-        spatial=spatial,
-        maps_dir=maps_dir,
+    generated_maps = (
+        save_cluster_maps(
+            spatial,
+            maps_dir,
+            k_values,
+        )
     )
 
-    print(f"Mapas generados: {len(generated_maps)}")
-
-    # --------------------------------------------------------
-    # Metadata
-    # --------------------------------------------------------
+    print(
+        f"Mapas generados: "
+        f"{len(generated_maps)}"
+    )
 
     metadata = {
         "run_id": run_id,
         "objective": "OE2",
         "activity": "2.3",
-        "experiment": ("HAC-Ward on retained M0 PCA scores"),
-        "created_utc": (datetime.now(UTC).isoformat()),
-        "source_run": (SOURCE_RUN_ID),
-        "source_file": (relative_path(SOURCE_PATH)),
+        "created_utc": (
+            datetime.now(UTC).isoformat()
+        ),
+        "source_run": (
+            source["source_run"]
+        ),
+        "source_file": (
+            relative_path(
+                source["scores_path"]
+            )
+        ),
         "method": {
-            "algorithm": ("Hierarchical Agglomerative Clustering"),
+            "algorithm": (
+                "Hierarchical "
+                "Agglomerative Clustering"
+            ),
             "linkage": "ward",
             "metric": "euclidean",
-            "pca_components": (PC_COLUMNS),
-            "pca_variance_retained": (0.9530576520646447),
-            "k_values": (K_VALUES),
-            "automatic_k_selection": (False),
+            "pca_components": (
+                source[
+                    "pc_columns"
+                ]
+            ),
+            "pca_variance_retained": (
+                source[
+                    "variance_retained"
+                ]
+            ),
+            "k_values": (
+                k_values
+            ),
+            "automatic_k_selection": False,
         },
-        "input_qa": (input_qa),
+        "input_qa": (
+            input_qa
+        ),
         "best_individual_metrics": {
             "silhouette": {
-                "k": int(best_silhouette["k"]),
-                "value": float(best_silhouette["silhouette"]),
+                "k": int(
+                    best_silhouette[
+                        "k"
+                    ]
+                ),
+                "value": float(
+                    best_silhouette[
+                        "silhouette"
+                    ]
+                ),
             },
             "davies_bouldin": {
-                "k": int(best_db["k"]),
-                "value": float(best_db["davies_bouldin"]),
+                "k": int(
+                    best_db[
+                        "k"
+                    ]
+                ),
+                "value": float(
+                    best_db[
+                        "davies_bouldin"
+                    ]
+                ),
             },
         },
         "status": "PASS",
         "git": git_info,
+        "labels_parquet": (
+            relative_path(
+                labels_parquet_path
+            )
+        ),
+        "labels_gpkg": (
+            relative_path(
+                labels_gpkg_path
+            )
+        ),
+        "metrics_file": (
+            relative_path(
+                metrics_path
+            )
+        ),
     }
 
     write_json(
@@ -832,40 +1167,90 @@ def main():
         metadata,
     )
 
-    # --------------------------------------------------------
-    # Reporte
-    # --------------------------------------------------------
-
     write_report(
-        path=report_path,
-        run_id=run_id,
-        git_info=git_info,
-        input_qa=input_qa,
-        metrics=metrics,
+        report_path,
+        run_id,
+        source,
+        input_qa,
+        metrics,
     )
 
     manifest = {
         "run_id": run_id,
         "objective": "OE2",
         "activity": "2.3",
-        "title": ("HAC-Ward M0 climático"),
+        "title": "HAC-Ward climático",
         "status": "PASS",
-        "git_commit": (git_info["commit"]),
-        "git_branch": (git_info["branch"]),
-        "source_run": (SOURCE_RUN_ID),
+        "git_commit": (
+            git_info["commit"]
+        ),
+        "git_branch": (
+            git_info["branch"]
+        ),
+        "source_run": (
+            source["source_run"]
+        ),
         "artifacts": {
-            "labels_parquet": (relative_path(labels_parquet_path)),
-            "labels_csv": (relative_path(labels_csv_path)),
-            "labels_gpkg": (relative_path(labels_gpkg_path)),
-            "metrics": (relative_path(metrics_path)),
-            "linkage_matrix": (relative_path(linkage_path)),
-            "dendrogram": (relative_path(dendrogram_path)),
-            "silhouette_plot": (relative_path(silhouette_path)),
-            "davies_bouldin_plot": (relative_path(db_path)),
-            "wss_plot": (relative_path(wss_path)),
-            "maps_directory": (relative_path(maps_dir)),
-            "metadata": (relative_path(metadata_path)),
-            "report": (relative_path(report_path)),
+            "labels_parquet": (
+                relative_path(
+                    labels_parquet_path
+                )
+            ),
+            "labels_csv": (
+                relative_path(
+                    labels_csv_path
+                )
+            ),
+            "labels_gpkg": (
+                relative_path(
+                    labels_gpkg_path
+                )
+            ),
+            "metrics": (
+                relative_path(
+                    metrics_path
+                )
+            ),
+            "linkage_matrix": (
+                relative_path(
+                    linkage_path
+                )
+            ),
+            "dendrogram": (
+                relative_path(
+                    dendrogram_path
+                )
+            ),
+            "silhouette_plot": (
+                relative_path(
+                    silhouette_path
+                )
+            ),
+            "davies_bouldin_plot": (
+                relative_path(
+                    db_path
+                )
+            ),
+            "wss_plot": (
+                relative_path(
+                    wss_path
+                )
+            ),
+            "maps_directory": (
+                relative_path(
+                    maps_dir
+                )
+            ),
+            "metadata": (
+                relative_path(
+                    metadata_path
+                )
+            ),
+            "report": (
+                relative_path(
+                    report_path
+                )
+            ),
         },
     }
 
@@ -874,53 +1259,63 @@ def main():
         manifest,
     )
 
-    # --------------------------------------------------------
-    # FINAL
-    # --------------------------------------------------------
-
-    print()
-    print("QA FINAL HAC")
-    print("============")
-
-    print(f"Celdas: {len(labels_table)}")
-
-    print(f"K evaluados: {len(K_VALUES)}")
-
-    print(f"Missing labels: {int(labels_table.isna().sum().sum())}")
-
     print()
     print("RESULTADO")
     print("=========")
 
     print("Estado: PASS")
 
-    print("K final seleccionado: NO")
+    print(
+        f"Celdas: "
+        f"{len(labels_table)}"
+    )
 
     print(
-        "La selección se realizará "
-        "después de revisar métricas, "
-        "mapas y comparación con SKATER."
+        f"PCs: "
+        f"{len(source['pc_columns'])}"
+    )
+
+    print(
+        f"K evaluados: "
+        f"{len(k_values)}"
+    )
+
+    print(
+        "K final seleccionado: NO"
     )
 
     print()
     print("RUN REGISTRADO")
     print("==============")
 
-    print(f"Run ID: {run_id}")
+    print(
+        f"Run ID: {run_id}"
+    )
 
-    print(f"Labels: {labels_parquet_path}")
+    print(
+        f"Labels: "
+        f"{labels_parquet_path}"
+    )
 
-    print(f"GeoPackage: {labels_gpkg_path}")
+    print(
+        f"GeoPackage: "
+        f"{labels_gpkg_path}"
+    )
 
-    print(f"Métricas: {metrics_path}")
+    print(
+        f"Métricas: "
+        f"{metrics_path}"
+    )
 
-    print(f"Dendrograma: {dendrogram_path}")
+    print(
+        f"Metadata: "
+        f"{metadata_path}"
+    )
 
-    print(f"Mapas: {maps_dir}")
-
-    print(f"Metadata: {metadata_path}")
-
-    print(f"Reporte: {report_path}")
+    print(
+        f"Reporte: "
+        f"{report_path}"
+    )
 
 
 if __name__ == "__main__":

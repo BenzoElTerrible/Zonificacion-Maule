@@ -67,3 +67,21 @@ SUBDERE_SOURCE_NAME = "SUBDERE DPA 2023"
 
 ERA5_BASELINE_START_YEAR = 1991
 ERA5_BASELINE_END_YEAR = 2020
+
+
+# ============================================================
+# CLUSTERING NO SUPERVISADO
+# ============================================================
+
+# Rango candidato común para HAC y SKATER.
+# La selección definitiva de K se realiza posteriormente
+# en la Actividad 2.5.
+CLUSTER_K_MIN = 2
+CLUSTER_K_MAX = 10
+
+CLUSTER_K_VALUES = tuple(
+    range(
+        CLUSTER_K_MIN,
+        CLUSTER_K_MAX + 1,
+    )
+)
