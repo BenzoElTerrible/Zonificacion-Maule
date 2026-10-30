@@ -243,7 +243,7 @@ def main():
     availability_map = folium.Map(
         location=map_center,
         zoom_start=7,
-        tiles="CartoDB positron",
+        tiles="OpenStreetMap",
     )
 
     folium.GeoJson(
