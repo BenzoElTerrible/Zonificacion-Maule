@@ -40,6 +40,11 @@ ACT23_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_3"
 ACT24_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_4"
 ACT25_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_5"
 
+ACT31_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe3" / "act_3_1"
+ACT32_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe3" / "act_3_2"
+ACT33_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe3" / "act_3_3"
+ACT34_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe3" / "act_3_4"
+
 
 def human_size(path):
     size = path.stat().st_size
@@ -190,6 +195,60 @@ def main():
     act25_summary_path = act25_run_dir / "k_selection_summary.csv"
     act25_decision_path = act25_run_dir / "k_selection_decision.json"
 
+
+    act31_run_dir = latest_run_dir(ACT31_RUNS_ROOT)
+    act32_run_dir = latest_run_dir(ACT32_RUNS_ROOT)
+    act33_run_dir = latest_run_dir(ACT33_RUNS_ROOT)
+    act34_run_dir = latest_run_dir(ACT34_RUNS_ROOT)
+
+    act31_metadata_path = act31_run_dir / "metadata.json"
+    act31_summary_path = act31_run_dir / "method_comparison_summary.csv"
+    act31_map_path = act31_run_dir / "figures" / "hac_vs_skater.png"
+
+    act32_metadata_path = act32_run_dir / "metadata.json"
+    act32_summary_path = act32_run_dir / "spatial_coherence_summary.csv"
+    act32_cluster_path = act32_run_dir / "cluster_components.csv"
+    act32_map_path = (
+        act32_run_dir
+        / "figures"
+        / "spatial_fragmentation.png"
+    )
+
+    act33_metadata_path = act33_run_dir / "metadata.json"
+    act33_evidence_path = (
+        act33_run_dir
+        / "method_selection_evidence.csv"
+    )
+    act33_decision_path = (
+        act33_run_dir
+        / "method_selection_decision.json"
+    )
+    act33_profile_path = (
+        act33_run_dir
+        / "zone_profile_zscores.csv"
+    )
+    act33_map_path = (
+        act33_run_dir
+        / "figures"
+        / "selected_zonation.png"
+    )
+    act33_heatmap_path = (
+        act33_run_dir
+        / "figures"
+        / "selected_zone_profiles.png"
+    )
+
+    act34_metadata_path = act34_run_dir / "metadata.json"
+    act34_zone_summary_path = (
+        act34_run_dir
+        / "final_zone_summary.csv"
+    )
+    act34_map_path = (
+        act34_run_dir
+        / "figures"
+        / "final_zonation.png"
+    )
+
     act15_qa_path = act15_run_dir / "feature_qa.csv"
     act15_metadata_path = act15_run_dir / "metadata.json"
 
@@ -234,6 +293,22 @@ def main():
             act25_metadata_path,
             act25_summary_path,
             act25_decision_path,
+            act31_metadata_path,
+            act31_summary_path,
+            act31_map_path,
+            act32_metadata_path,
+            act32_summary_path,
+            act32_cluster_path,
+            act32_map_path,
+            act33_metadata_path,
+            act33_evidence_path,
+            act33_decision_path,
+            act33_profile_path,
+            act33_map_path,
+            act33_heatmap_path,
+            act34_metadata_path,
+            act34_zone_summary_path,
+            act34_map_path,
         ]
     )
 
@@ -335,6 +410,61 @@ def main():
 
     act25_summary = pd.read_csv(
         act25_summary_path
+    )
+
+
+    with open(
+        act31_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act31_metadata = json.load(file)
+
+    act31_summary = pd.read_csv(
+        act31_summary_path
+    )
+
+    with open(
+        act32_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act32_metadata = json.load(file)
+
+    act32_summary = pd.read_csv(
+        act32_summary_path
+    )
+
+    act32_clusters = pd.read_csv(
+        act32_cluster_path
+    )
+
+    with open(
+        act33_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act33_metadata = json.load(file)
+
+    with open(
+        act33_decision_path,
+        encoding="utf-8",
+    ) as file:
+        act33_decision = json.load(file)
+
+    act33_evidence = pd.read_csv(
+        act33_evidence_path
+    )
+
+    act33_profiles = pd.read_csv(
+        act33_profile_path
+    )
+
+    with open(
+        act34_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act34_metadata = json.load(file)
+
+    act34_zone_summary = pd.read_csv(
+        act34_zone_summary_path
     )
 
     required_columns = {
@@ -923,6 +1053,262 @@ def main():
 
     act24_rook = act24_metadata["rook_qa"]
 
+
+    # --------------------------------------------------------
+    # OE3
+    # --------------------------------------------------------
+
+    act31_row = act31_summary.iloc[0]
+
+    act31_k = int(
+        act31_row["k"]
+    )
+
+    act31_ari = float(
+        act31_row["ari"]
+    )
+
+    act31_nmi = float(
+        act31_row["nmi"]
+    )
+
+    act31_agreement = float(
+        act31_row["agreement_pct"]
+    )
+
+    act31_disagreement = int(
+        act31_row["disagreement_count"]
+    )
+
+    act32_display = act32_summary.copy()
+
+    for col in [
+        "boundary_ratio",
+        "mean_neighbors",
+    ]:
+        if col in act32_display.columns:
+            act32_display[col] = (
+                act32_display[col].round(4)
+            )
+
+    act32_summary_html = (
+        act32_display.to_html(
+            index=False,
+            border=0,
+            classes="data-table",
+            justify="center",
+            escape=True,
+        )
+    )
+
+    act32_cluster_display = (
+        act32_clusters.copy()
+    )
+
+    act32_cluster_html = (
+        act32_cluster_display.to_html(
+            index=False,
+            border=0,
+            classes="data-table",
+            justify="center",
+            escape=True,
+        )
+    )
+
+    act33_evidence_display = (
+        act33_evidence.copy()
+    )
+
+    for col in [
+        "silhouette",
+        "davies_bouldin",
+        "wss",
+        "boundary_ratio",
+        "mean_quality_rank",
+    ]:
+        if col in act33_evidence_display.columns:
+            act33_evidence_display[col] = (
+                act33_evidence_display[col]
+                .round(4)
+            )
+
+    act33_evidence_html = (
+        act33_evidence_display.to_html(
+            index=False,
+            border=0,
+            classes="data-table",
+            justify="center",
+            escape=True,
+        )
+    )
+
+    act33_selected_method = str(
+        act33_decision[
+            "selected_method"
+        ]
+    )
+
+    act33_selected_k = int(
+        act33_decision[
+            "selected_k"
+        ]
+    )
+
+    act33_reason = html.escape(
+        str(
+            act33_decision[
+                "reason"
+            ]
+        )
+    )
+
+    selected_profile = (
+        act33_profiles[
+            act33_profiles["method"]
+            == act33_selected_method
+        ]
+        .copy()
+    )
+
+    selected_profile["abs_z"] = (
+        selected_profile[
+            "mean_z"
+        ].abs()
+    )
+
+    top_profiles = (
+        selected_profile
+        .sort_values(
+            [
+                "zone",
+                "abs_z",
+            ],
+            ascending=[
+                True,
+                False,
+            ],
+        )
+        .groupby(
+            "zone",
+            as_index=False,
+        )
+        .head(5)
+        [
+            [
+                "zone",
+                "feature",
+                "mean_z",
+            ]
+        ]
+    )
+
+    top_profiles[
+        "mean_z"
+    ] = (
+        top_profiles[
+            "mean_z"
+        ].round(3)
+    )
+
+    act33_profiles_html = (
+        top_profiles.to_html(
+            index=False,
+            border=0,
+            classes="data-table",
+            justify="center",
+            escape=True,
+        )
+    )
+
+    act34_domain = (
+        act34_metadata[
+            "domain"
+        ]
+    )
+
+    act34_method = str(
+        act34_metadata[
+            "selected_method"
+        ]
+    )
+
+    act34_k = int(
+        act34_metadata[
+            "selected_k"
+        ]
+    )
+
+    act34_zone_display = (
+        act34_zone_summary.copy()
+    )
+
+    for col in [
+        "strongest_above_z",
+        "strongest_below_z",
+    ]:
+        act34_zone_display[col] = (
+            act34_zone_display[
+                col
+            ].round(3)
+        )
+
+    act34_zone_html = (
+        act34_zone_display.to_html(
+            index=False,
+            border=0,
+            classes="data-table",
+            justify="center",
+            escape=True,
+        )
+    )
+
+    outputs_root = ROOT / "outputs"
+
+    act31_map_src = (
+        "../"
+        + act31_map_path
+        .relative_to(
+            outputs_root
+        )
+        .as_posix()
+    )
+
+    act32_map_src = (
+        "../"
+        + act32_map_path
+        .relative_to(
+            outputs_root
+        )
+        .as_posix()
+    )
+
+    act33_map_src = (
+        "../"
+        + act33_map_path
+        .relative_to(
+            outputs_root
+        )
+        .as_posix()
+    )
+
+    act33_heatmap_src = (
+        "../"
+        + act33_heatmap_path
+        .relative_to(
+            outputs_root
+        )
+        .as_posix()
+    )
+
+    act34_map_src = (
+        "../"
+        + act34_map_path
+        .relative_to(
+            outputs_root
+        )
+        .as_posix()
+    )
+
     # --------------------------------------------------------
     # MAPA ACT. 1.2: DISPONIBILIDAD ERA5-LAND
     # --------------------------------------------------------
@@ -1281,6 +1667,25 @@ footer {{
     <a class="nav-item" href="#act-2-5">
         Actividad 2.5<br>
         Selección de K
+    </a>
+    <a class="nav-item" href="#act-3-1">
+        Actividad 3.1<br>
+        Concordancia
+    </a>
+
+    <a class="nav-item" href="#act-3-2">
+        Actividad 3.2<br>
+        Coherencia espacial
+    </a>
+
+    <a class="nav-item" href="#act-3-3">
+        Actividad 3.3<br>
+        Selección final
+    </a>
+
+    <a class="nav-item" href="#act-3-4">
+        Actividad 3.4<br>
+        Producto final
     </a>
 </aside>
 
@@ -2193,6 +2598,194 @@ footer {{
         Resultado: K* = {act25_selected_k}. Esta actividad
         determina únicamente el número común de zonas.
         La decisión entre HAC-Ward y SKATER se realiza en OE3.
+    </div>
+</section>
+
+<section id="act-3-1">
+    <h3>Actividad 3.1 — Evaluación estadística y concordancia</h3>
+
+    <div class="note">
+        HAC-Ward y SKATER se comparan utilizando el mismo K
+        seleccionado en OE2. ARI y NMI cuantifican la semejanza
+        entre particiones; la coincidencia celda a celda se calcula
+        después de alinear las etiquetas mediante Hungarian.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act31_k}</div>
+            <div class="label">K común</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act31_ari:.3f}</div>
+            <div class="label">ARI</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act31_nmi:.3f}</div>
+            <div class="label">NMI</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act31_agreement:.2f}%</div>
+            <div class="label">Coincidencia</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act31_disagreement}</div>
+            <div class="label">Celdas distintas</div>
+        </div>
+    </div>
+
+    <img
+        src="{act31_map_src}"
+        alt="Comparación HAC versus SKATER"
+        style="max-width:100%;height:auto;"
+    >
+</section>
+
+
+<section id="act-3-2">
+    <h3>Actividad 3.2 — Coherencia y fragmentación espacial</h3>
+
+    <div class="note">
+        Se evalúa cada zonificación sobre el mismo grafo Rook.
+        F mide el exceso de componentes espaciales y RB representa
+        la proporción de aristas de vecindad que cruzan entre zonas.
+    </div>
+
+    <div class="table-wrapper">
+        {act32_summary_html}
+    </div>
+
+    <h4>Componentes por zona</h4>
+
+    <div class="table-wrapper">
+        {act32_cluster_html}
+    </div>
+
+    <img
+        src="{act32_map_src}"
+        alt="Fragmentación espacial"
+        style="max-width:100%;height:auto;"
+    >
+</section>
+
+
+<section id="act-3-3">
+    <h3>Actividad 3.3 — Interpretación climática y selección final</h3>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act33_selected_method}</div>
+            <div class="label">Método final</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act33_selected_k}</div>
+            <div class="label">Zonas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act33_metadata["expected_rows"]}</div>
+            <div class="label">Celdas zonificadas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{len(act33_metadata["feature_columns"])}</div>
+            <div class="label">Descriptores interpretados</div>
+        </div>
+    </div>
+
+    <div class="note">
+        {act33_reason}
+    </div>
+
+    <h4>Evidencia para la selección</h4>
+
+    <div class="table-wrapper">
+        {act33_evidence_html}
+    </div>
+
+    <h4>Variables más características de cada zona</h4>
+
+    <div class="table-wrapper">
+        {act33_profiles_html}
+    </div>
+
+    <img
+        src="{act33_heatmap_src}"
+        alt="Perfiles climáticos de las zonas"
+        style="max-width:100%;height:auto;"
+    >
+
+    <img
+        src="{act33_map_src}"
+        alt="Zonificación seleccionada"
+        style="max-width:100%;height:auto;margin-top:1.5rem;"
+    >
+</section>
+
+
+<section id="act-3-4">
+    <h3>Actividad 3.4 — Producto final reproducible</h3>
+
+    <div class="note">
+        El producto final conserva el dominio espacial completo.
+        Las celdas sin disponibilidad ERA5-Land permanecen
+        representadas explícitamente, pero no reciben una zona
+        climática ni son imputadas.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act34_method}</div>
+            <div class="label">Método final</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act34_k}</div>
+            <div class="label">Zonas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act34_domain["official_spatial_cells"]}</div>
+            <div class="label">Dominio espacial</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act34_domain["zoned_cells"]}</div>
+            <div class="label">Celdas zonificadas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act34_domain["excluded_no_era5_cells"]}</div>
+            <div class="label">Sin ERA5</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act34_metadata["status"]}</div>
+            <div class="label">Estado</div>
+        </div>
+    </div>
+
+    <h4>Resumen final de zonas</h4>
+
+    <div class="table-wrapper">
+        {act34_zone_html}
+    </div>
+
+    <img
+        src="{act34_map_src}"
+        alt="Mapa final de zonificación climática"
+        style="max-width:100%;height:auto;"
+    >
+
+    <div class="note">
+        La unidad analítica sigue siendo la celda ERA5-Land.
+        El mapa no interpola ni genera resolución climática
+        adicional.
     </div>
 </section>
 
