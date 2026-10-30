@@ -31,7 +31,7 @@ RAW_DIR = ROOT / "data" / "raw" / "era5" / "pilot"
 
 REPORTS_DIR = ROOT / "outputs" / "reports"
 
-BITACORA_DIR = ROOT / "docs" / "bitacora"
+BITACORA_DIR = REPORTS_DIR
 
 
 # ============================================================
@@ -111,42 +111,26 @@ def get_git_info():
 # ============================================================
 
 
-def load_analysis_grid():
-    """
-    Carga la grilla generada en la Actividad 1.1 y conserva
-    solamente las celdas seleccionadas para análisis.
-
-    Con SUBDERE 2023 esperamos actualmente 302 celdas.
-    """
-
+def load_grid():
+    """Carga todas las celdas generadas en la Actividad 1.1."""
     if not GRID_PATH.exists():
         raise FileNotFoundError(f"No existe la grilla: {GRID_PATH}")
 
     grid = gpd.read_parquet(GRID_PATH)
 
-    required_columns = {
-        "pixel_id",
-        "longitude",
-        "latitude",
-        "is_analysis_cell",
-    }
+    required = {"pixel_id", "longitude", "latitude"}
+    missing = required.difference(grid.columns)
 
-    missing_columns = required_columns.difference(grid.columns)
+    if missing:
+        raise RuntimeError(f"Faltan columnas en la grilla: {sorted(missing)}")
 
-    if missing_columns:
-        raise RuntimeError(
-            f"Faltan columnas necesarias en la grilla: {sorted(missing_columns)}"
-        )
+    if grid.empty:
+        raise RuntimeError("La grilla está vacía")
 
-    analysis_grid = grid[grid["is_analysis_cell"]].copy()
-
-    if analysis_grid.empty:
-        raise RuntimeError("La grilla de análisis está vacía")
-
-    if not analysis_grid["pixel_id"].is_unique:
+    if not grid["pixel_id"].is_unique:
         raise RuntimeError("Existen pixel_id duplicados")
 
-    return analysis_grid
+    return grid
 
 
 # ============================================================
@@ -247,7 +231,7 @@ def extract_day(
     expected_cells,
 ):
     """
-    Extrae las bandas ERA5-Land para las 302 celdas de análisis
+    Extrae las bandas ERA5-Land para todas las celdas del dominio
     correspondientes a un día.
 
     Los valores se consultan en los centros canónicos de las
@@ -318,9 +302,9 @@ def extract_pilot(
     """
     Extrae enero de 2024 completo.
 
-    Con 302 celdas y 31 días esperamos:
+    Para el dominio completo se espera:
 
-        302 x 31 = 9362 filas
+        n_celdas x n_días filas
     """
 
     points = build_point_collection(grid)
@@ -337,7 +321,7 @@ def extract_pilot(
     print("EXTRACCIÓN PILOTO ERA5-LAND")
     print("===========================")
 
-    print(f"Celdas análisis: {len(grid)}")
+    print(f"Celdas: {len(grid)}")
 
     print(f"Días: {len(dates)}")
 
@@ -740,7 +724,7 @@ def main():
     # Grilla
     # --------------------------------------------------------
 
-    grid = load_analysis_grid()
+    grid = load_grid()
 
     # --------------------------------------------------------
     # Proyección ERA5

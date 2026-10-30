@@ -8,7 +8,6 @@ from libpysal.weights import Rook
 from zonificacion_maule.config import (
     ERA5_BANDS,
     ERA5_COLLECTION,
-    ERA5_UNAVAILABLE_PIXEL_IDS,
     ERA5_VALIDATION_YEAR,
 )
 from zonificacion_maule.era5 import (
@@ -16,7 +15,7 @@ from zonificacion_maule.era5 import (
     build_qa_table,
     extract_day,
     get_git_info,
-    load_analysis_grid,
+    load_grid,
 )
 from zonificacion_maule.grid import (
     get_era5_projection,
@@ -76,67 +75,33 @@ def relative_path(path):
 
 
 def build_era5_domain():
-    """
-    Parte de las 302 celdas espaciales canónicas de la
-    Actividad 1.1 y excluye únicamente aquellas que fueron
-    diagnosticadas como persistentemente enmascaradas
-    en ERA5-Land.
-
-    También comprueba que las celdas restantes continúan
-    formando un único componente Rook sin islas.
-    """
-
-    canonical_grid = load_analysis_grid()
-
-    excluded = set(ERA5_UNAVAILABLE_PIXEL_IDS)
-
-    canonical_ids = set(canonical_grid["pixel_id"])
-
-    missing_excluded_ids = excluded - canonical_ids
-
-    if missing_excluded_ids:
-        raise RuntimeError(
-            "Las siguientes celdas configuradas como "
-            "no disponibles no existen en la grilla: "
-            f"{sorted(missing_excluded_ids)}"
-        )
-
-    era5_grid = canonical_grid[~canonical_grid["pixel_id"].isin(excluded)].copy()
+    """Usa las 353 celdas de la Actividad 1.1 sin exclusiones previas."""
+    grid = load_grid()
 
     rook = Rook.from_dataframe(
-        era5_grid,
+        grid,
         ids="pixel_id",
         use_index=False,
         silence_warnings=True,
     )
 
     if rook.n_components != 1:
-        raise RuntimeError(
-            "El dominio climático ERA5-Land no forma un único componente Rook"
-        )
+        raise RuntimeError("La grilla ERA5-Land no forma un único componente Rook")
 
     if rook.islands:
-        raise RuntimeError(
-            f"El dominio climático ERA5-Land presenta islas Rook: {rook.islands}"
-        )
+        raise RuntimeError(f"La grilla presenta islas Rook: {rook.islands}")
 
     summary = {
-        "canonical_cells": len(canonical_grid),
-        "excluded_cells": len(excluded),
-        "era5_cells": len(era5_grid),
-        "excluded_pixel_ids": sorted(excluded),
-        "exclusion_reason": (
-            "Persistent masked ERA5-Land values detected during Activity 1.2 pilot QA"
-        ),
+        "canonical_cells": len(grid),
+        "excluded_cells": 0,
+        "era5_cells": len(grid),
+        "excluded_pixel_ids": [],
+        "exclusion_reason": "No pre-exclusion; missing values are diagnosed after extraction",
         "rook_components": int(rook.n_components),
         "rook_islands": len(rook.islands),
     }
 
-    return (
-        canonical_grid,
-        era5_grid,
-        summary,
-    )
+    return grid, grid.copy(), summary
 
 
 # ============================================================
@@ -542,8 +507,8 @@ def write_report(
         "## Dominio espacial",
         "",
         (f"- Celdas canónicas SUBDERE: {domain_summary['canonical_cells']}"),
-        (f"- Celdas sin ERA5-Land: {domain_summary['excluded_cells']}"),
-        (f"- Celdas climáticas ERA5-Land: {domain_summary['era5_cells']}"),
+        (f"- Celdas excluidas antes de extracción: {domain_summary['excluded_cells']}"),
+        (f"- Celdas consultadas en ERA5-Land: {domain_summary['era5_cells']}"),
         (f"- Componentes Rook: {domain_summary['rook_components']}"),
         (f"- Islas Rook: {domain_summary['rook_islands']}"),
         "",
@@ -691,7 +656,7 @@ def main():
 
     print(f"Celdas excluidas: {domain_summary['excluded_cells']}")
 
-    print(f"Celdas ERA5 válidas: {len(era5_grid)}")
+    print(f"Celdas a consultar: {len(era5_grid)}")
 
     print(f"Componentes Rook: {domain_summary['rook_components']}")
 
