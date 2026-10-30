@@ -28,6 +28,8 @@ ACT12_MAP_PATH = ROOT / "outputs" / "maps" / "era5_disponibilidad_2024.html"
 OUTPUT_DIR = ROOT / "outputs" / "explorer"
 OUTPUT_PATH = OUTPUT_DIR / "index.html"
 
+ACT13_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_3"
+
 
 def human_size(path):
     size = path.stat().st_size
@@ -48,7 +50,30 @@ def require_files(paths):
         raise FileNotFoundError(f"Faltan archivos requeridos:\n{text}")
 
 
+def latest_run_dir(root):
+    candidates = [
+        path.parent
+        for path in root.glob("*/metadata.json")
+    ]
+
+    if not candidates:
+        raise FileNotFoundError(
+            f"No existen runs con metadata.json en {root}"
+        )
+
+    return max(
+        candidates,
+        key=lambda path: (path / "metadata.json").stat().st_mtime,
+    )
+
+
 def main():
+    act13_run_dir = latest_run_dir(ACT13_RUNS_ROOT)
+
+    act13_qa_path = act13_run_dir / "baseline_qa.csv"
+    act13_years_path = act13_run_dir / "yearly_summary.csv"
+    act13_metadata_path = act13_run_dir / "metadata.json"
+
     require_files(
         [
             GRID_PATH,
@@ -60,6 +85,9 @@ def main():
             ACT12_QA_PATH,
             ACT12_MISSING_PATH,
             ACT12_METADATA_PATH,
+            act13_qa_path,
+            act13_years_path,
+            act13_metadata_path,
         ]
     )
 
@@ -73,6 +101,12 @@ def main():
 
     with open(ACT12_METADATA_PATH, encoding="utf-8") as file:
         act12_metadata = json.load(file)
+
+    act13_qa = pd.read_csv(act13_qa_path)
+    act13_years = pd.read_csv(act13_years_path)
+
+    with open(act13_metadata_path, encoding="utf-8") as file:
+        act13_metadata = json.load(file)
 
     required_columns = {
         "pixel_id",
@@ -220,6 +254,85 @@ def main():
         escape=True,
     )
 
+
+
+    # --------------------------------------------------------
+    # ACTIVIDAD 1.3: BASELINE ERA5-LAND 1991-2020
+    # --------------------------------------------------------
+
+    act13_validation = act13_metadata["validation"]
+    act13_missing = act13_metadata["missing"]
+
+    act13_start_year = int(act13_metadata["start_year"])
+    act13_end_year = int(act13_metadata["end_year"])
+
+    act13_n_years = (
+        act13_end_year - act13_start_year + 1
+    )
+
+    act13_days = int(act13_validation["unique_dates"])
+    act13_cells = int(act13_validation["unique_pixels"])
+    act13_expected_rows = int(act13_validation["expected_rows"])
+    act13_actual_rows = int(act13_validation["actual_rows"])
+    act13_duplicates = int(act13_validation["duplicates"])
+    act13_missing_values = int(
+        act13_missing["missing_values_total"]
+    )
+
+    act13_status = html.escape(
+        str(act13_metadata.get("status", "-"))
+    )
+
+    act13_run_id = html.escape(
+        str(act13_metadata.get("run_id", "-"))
+    )
+
+    act13_git_commit = html.escape(
+        str(
+            act13_metadata
+            .get("git", {})
+            .get("commit", "-")
+        )
+    )
+
+    qa13_display = act13_qa[
+        [
+            "band",
+            "native_unit",
+            "n_values",
+            "n_missing",
+            "missing_pct",
+            "qa_unit",
+            "qa_min",
+            "qa_max",
+        ]
+    ].copy()
+
+    qa13_display["missing_pct"] = (
+        qa13_display["missing_pct"].round(4)
+    )
+    qa13_display["qa_min"] = (
+        qa13_display["qa_min"].round(4)
+    )
+    qa13_display["qa_max"] = (
+        qa13_display["qa_max"].round(4)
+    )
+
+    act13_qa_html = qa13_display.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
+    act13_years_html = act13_years.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
 
     # --------------------------------------------------------
     # MAPA ACT. 1.2: DISPONIBILIDAD ERA5-LAND
@@ -546,6 +659,10 @@ footer {{
         Actividad 1.2<br>
         Disponibilidad ERA5-Land
     </a>
+    <a class="nav-item" href="#act-1-3">
+        Actividad 1.3<br>
+        Línea base 1991–2020
+    </a>
 </aside>
 
 <main class="content">
@@ -835,6 +952,126 @@ footer {{
 
     <div class="table-wrapper">
         {act12_missing_html}
+    </div>
+</section>
+
+<section id="act-1-3">
+    <h3>Actividad 1.3 — Línea base climática ERA5-Land 1991–2020</h3>
+
+    <div class="note">
+        La línea base climática utiliza únicamente las 340 celdas
+        con disponibilidad ERA5-Land verificadas en la Actividad 1.2.
+        Las 13 celdas con ausencia persistente permanecen documentadas
+        en el dominio espacial, pero no se utilizan en este análisis.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act13_n_years}</div>
+            <div class="label">Años</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act13_days:,}</div>
+            <div class="label">Días</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act13_cells}</div>
+            <div class="label">Celdas climáticas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act13_actual_rows:,}</div>
+            <div class="label">Registros</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act13_duplicates}</div>
+            <div class="label">Duplicados</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act13_missing_values}</div>
+            <div class="label">Valores faltantes</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h3>QA global 1991–2020</h3>
+
+    <table class="meta-table">
+        <tr>
+            <td>Periodo</td>
+            <td>
+                <strong>
+                    {act13_start_year}–{act13_end_year}
+                </strong>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Filas esperadas</td>
+            <td>{act13_expected_rows:,}</td>
+        </tr>
+
+        <tr>
+            <td>Filas obtenidas</td>
+            <td>{act13_actual_rows:,}</td>
+        </tr>
+
+        <tr>
+            <td>Duplicados</td>
+            <td>{act13_duplicates}</td>
+        </tr>
+
+        <tr>
+            <td>Valores faltantes</td>
+            <td>{act13_missing_values}</td>
+        </tr>
+
+        <tr>
+            <td>Estado</td>
+            <td><strong>{act13_status}</strong></td>
+        </tr>
+
+        <tr>
+            <td>Run</td>
+            <td><code>{act13_run_id}</code></td>
+        </tr>
+
+        <tr>
+            <td>Commit</td>
+            <td><code>{act13_git_commit}</code></td>
+        </tr>
+    </table>
+
+    <div class="note">
+        El control de calidad final verificó continuidad temporal,
+        número esperado de registros, unicidad de las combinaciones
+        celda-fecha y ausencia de datos faltantes.
+    </div>
+</section>
+
+<section>
+    <h3>QA por variable ERA5-Land</h3>
+
+    <div class="table-wrapper">
+        {act13_qa_html}
+    </div>
+</section>
+
+<section>
+    <h3>Resumen por año</h3>
+
+    <p>
+        Cada año fue descargado y validado individualmente antes
+        de construir el conjunto consolidado 1991–2020.
+    </p>
+
+    <div class="table-wrapper">
+        {act13_years_html}
     </div>
 </section>
 
