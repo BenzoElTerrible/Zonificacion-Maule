@@ -17,17 +17,61 @@ from zonificacion_maule.era5 import get_git_info
 
 ROOT = Path(__file__).resolve().parents[2]
 
-SOURCE_RUN_ID = "era5_transform_1991_2020_5638682"
-
-SOURCE_PATH = (
-    ROOT
-    / "data"
-    / "processed"
-    / "era5"
-    / "act_1_4"
-    / SOURCE_RUN_ID
-    / "era5_daily_1991_2020_processed.parquet"
+ACT14_RUNS_ROOT = (
+    ROOT / "outputs" / "runs" / "oe1" / "act_1_4"
 )
+
+
+def resolve_source_run():
+    metadata_files = list(
+        ACT14_RUNS_ROOT.glob("*/metadata.json")
+    )
+
+    if not metadata_files:
+        raise FileNotFoundError(
+            "No existen runs de la Actividad 1.4"
+        )
+
+    metadata_path = max(
+        metadata_files,
+        key=lambda path: path.stat().st_mtime,
+    )
+
+    with open(metadata_path, encoding="utf-8") as file:
+        metadata = json.load(file)
+
+    source_run_id = metadata["run_id"]
+    source_path = ROOT / metadata["processed_file"]
+
+    if not source_path.exists():
+        raise FileNotFoundError(
+            f"No existe dataset procesado de Act. 1.4: {source_path}"
+        )
+
+    return source_run_id, source_path
+
+
+SOURCE_RUN_ID, SOURCE_PATH = resolve_source_run()
+
+CLIMATE_DOMAIN_PATH = (
+    ROOT / "data" / "processed" / "era5_climate_domain.parquet"
+)
+
+
+def get_climate_pixel_count():
+    if not CLIMATE_DOMAIN_PATH.exists():
+        raise FileNotFoundError(CLIMATE_DOMAIN_PATH)
+
+    domain = pd.read_parquet(
+        CLIMATE_DOMAIN_PATH,
+        columns=["era5_available"],
+    )
+
+    return int(domain["era5_available"].sum())
+
+
+EXPECTED_PIXELS = get_climate_pixel_count()
+
 
 GRID_PATH = ROOT / "data" / "processed" / "grid_era5.parquet"
 
@@ -138,7 +182,7 @@ def validate_daily_data(data):
 
     expected_days = len(expected_dates)
 
-    expected_pixels = 300
+    expected_pixels = EXPECTED_PIXELS
 
     expected_rows = expected_days * expected_pixels
 
@@ -220,7 +264,7 @@ def build_monthly_data(data):
         ),
     )
 
-    expected_rows = 300 * 30 * 12
+    expected_rows = EXPECTED_PIXELS * 30 * 12
 
     if len(monthly) != expected_rows:
         raise RuntimeError(
@@ -283,7 +327,7 @@ def build_monthly_climatology(
         ),
     )
 
-    expected_rows = 300 * 12
+    expected_rows = EXPECTED_PIXELS * 12
 
     if len(climatology) != expected_rows:
         raise RuntimeError("Climatología mensual incompleta")
@@ -537,11 +581,11 @@ def validate_features(
         "duplicated_pixels": int(features["pixel_id"].duplicated().sum()),
     }
 
-    if qa["rows"] != 300:
-        raise RuntimeError("La matriz M0 no contiene 300 filas")
+    if qa["rows"] != EXPECTED_PIXELS:
+        raise RuntimeError(f"La matriz M0 no contiene {EXPECTED_PIXELS} filas")
 
-    if qa["unique_pixels"] != 300:
-        raise RuntimeError("La matriz M0 no contiene 300 pixel_id únicos")
+    if qa["unique_pixels"] != EXPECTED_PIXELS:
+        raise RuntimeError(f"La matriz M0 no contiene {EXPECTED_PIXELS} pixel_id únicos")
 
     if qa["missing_values"] != 0:
         raise RuntimeError("La matriz M0 contiene valores faltantes")
