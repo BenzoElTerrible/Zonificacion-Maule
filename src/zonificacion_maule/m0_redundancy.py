@@ -18,6 +18,14 @@ RUNS_ROOT = (
     ROOT / "outputs" / "runs" / "oe2" / "act_2_1"
 )
 
+
+CLIMATE_DOMAIN_PATH = (
+    ROOT
+    / "data"
+    / "processed"
+    / "era5_climate_domain.parquet"
+)
+
 CORRELATION_THRESHOLD = 0.90
 
 
@@ -69,6 +77,23 @@ def resolve_source():
     )
 
 
+
+def expected_pixels():
+    if not CLIMATE_DOMAIN_PATH.exists():
+        raise FileNotFoundError(
+            CLIMATE_DOMAIN_PATH
+        )
+
+    domain = pd.read_parquet(
+        CLIMATE_DOMAIN_PATH,
+        columns=["era5_available"],
+    )
+
+    return int(
+        domain["era5_available"].sum()
+    )
+
+
 def main():
     print()
     print("OE2 - ACTIVIDAD 2.1")
@@ -114,6 +139,8 @@ def main():
 
     values = data[feature_columns].copy()
 
+    expected_n = expected_pixels()
+
     input_qa = {
         "rows": int(len(data)),
         "unique_pixels": int(
@@ -140,15 +167,15 @@ def main():
     for key, value in input_qa.items():
         print(f"{key}: {value}")
 
-    if input_qa["rows"] != 340:
+    if input_qa["rows"] != expected_n:
         raise RuntimeError(
-            f"Se esperaban 340 celdas; hay "
+            f"Se esperaban {expected_n} celdas; hay "
             f"{input_qa['rows']}"
         )
 
-    if input_qa["unique_pixels"] != 340:
+    if input_qa["unique_pixels"] != expected_n:
         raise RuntimeError(
-            "Se esperaban 340 pixel_id únicos"
+            f"Se esperaban {expected_n} pixel_id únicos"
         )
 
     if input_qa["missing_values"] != 0:
