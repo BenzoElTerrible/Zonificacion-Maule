@@ -29,6 +29,7 @@ OUTPUT_DIR = ROOT / "outputs" / "explorer"
 OUTPUT_PATH = OUTPUT_DIR / "index.html"
 
 ACT13_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_3"
+ACT14_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_4"
 
 
 def human_size(path):
@@ -69,6 +70,10 @@ def latest_run_dir(root):
 
 def main():
     act13_run_dir = latest_run_dir(ACT13_RUNS_ROOT)
+    act14_run_dir = latest_run_dir(ACT14_RUNS_ROOT)
+
+    act14_qa_path = act14_run_dir / "variable_qa.csv"
+    act14_metadata_path = act14_run_dir / "metadata.json"
 
     act13_qa_path = act13_run_dir / "baseline_qa.csv"
     act13_years_path = act13_run_dir / "yearly_summary.csv"
@@ -88,6 +93,8 @@ def main():
             act13_qa_path,
             act13_years_path,
             act13_metadata_path,
+            act14_qa_path,
+            act14_metadata_path,
         ]
     )
 
@@ -107,6 +114,11 @@ def main():
 
     with open(act13_metadata_path, encoding="utf-8") as file:
         act13_metadata = json.load(file)
+
+    act14_qa = pd.read_csv(act14_qa_path)
+
+    with open(act14_metadata_path, encoding="utf-8") as file:
+        act14_metadata = json.load(file)
 
     required_columns = {
         "pixel_id",
@@ -327,6 +339,50 @@ def main():
     )
 
     act13_years_html = act13_years.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
+
+    # --------------------------------------------------------
+    # ACTIVIDAD 1.4
+    # --------------------------------------------------------
+
+    act14_physical = act14_metadata["physical_qa"]
+    act14_corrections = act14_metadata["corrections"]
+
+    act14_rows = int(act14_physical["rows"])
+    act14_cells = int(act14_physical["unique_pixels"])
+    act14_days = int(act14_physical["unique_dates"])
+    act14_duplicates = int(act14_physical["duplicates"])
+    act14_missing = int(act14_physical["missing_values"])
+
+    act14_status = html.escape(
+        str(act14_metadata.get("status", "-"))
+    )
+
+    act14_source_run = html.escape(
+        str(act14_metadata.get("source_run", "-"))
+    )
+
+    precip_neg = int(
+        act14_corrections["precipitation"]["negative_values_raw"]
+    )
+
+    precip_neg_min = float(
+        act14_corrections["precipitation"]["minimum_negative_mm"]
+    )
+
+    qa14_display = act14_qa.copy()
+
+    for col in ["min", "p01", "median", "mean", "p99", "max"]:
+        if col in qa14_display.columns:
+            qa14_display[col] = qa14_display[col].round(4)
+
+    act14_qa_html = qa14_display.to_html(
         index=False,
         border=0,
         classes="data-table",
@@ -662,6 +718,10 @@ footer {{
     <a class="nav-item" href="#act-1-3">
         Actividad 1.3<br>
         Línea base 1991–2020
+    </a>
+    <a class="nav-item" href="#act-1-4">
+        Actividad 1.4<br>
+        Transformaciones físicas
     </a>
 </aside>
 
@@ -1073,6 +1133,117 @@ footer {{
     <div class="table-wrapper">
         {act13_years_html}
     </div>
+</section>
+
+<section id="act-1-4">
+    <h3>Actividad 1.4 — Transformaciones físicas y QA</h3>
+
+    <div class="note">
+        El baseline ERA5-Land 1991–2020 fue convertido desde
+        unidades nativas hacia variables físicamente interpretables.
+        El dataset RAW original se conserva intacto.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act14_cells}</div>
+            <div class="label">Celdas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act14_days:,}</div>
+            <div class="label">Días</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act14_rows:,}</div>
+            <div class="label">Registros</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act14_duplicates}</div>
+            <div class="label">Duplicados</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act14_missing}</div>
+            <div class="label">Missing</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act14_status}</div>
+            <div class="label">Estado QA</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h3>Transformaciones realizadas</h3>
+
+    <table class="meta-table">
+        <tr><td>Temperatura</td><td>K → °C</td></tr>
+        <tr><td>Precipitación</td><td>m → mm/día</td></tr>
+        <tr><td>Radiación</td><td>J/m² → MJ/m²/día</td></tr>
+        <tr><td>Viento</td><td>u10, v10 y magnitud vectorial</td></tr>
+        <tr><td>Humedad</td><td>Depresión punto de rocío + VPD</td></tr>
+        <tr><td>Evaporación potencial</td><td>m → mm/día; signo ECMWF conservado</td></tr>
+    </table>
+</section>
+
+<section>
+    <h3>Control de calidad físico</h3>
+
+    <table class="meta-table">
+        <tr>
+            <td>Violaciones Tmin ≤ Tmedia ≤ Tmax</td>
+            <td>{act14_physical["temperature_order_violations"]}</td>
+        </tr>
+        <tr>
+            <td>Punto de rocío > temperatura</td>
+            <td>{act14_physical["dewpoint_above_temperature_count"]}</td>
+        </tr>
+        <tr>
+            <td>Radiación negativa</td>
+            <td>{act14_physical["negative_radiation_count"]}</td>
+        </tr>
+        <tr>
+            <td>Precipitación negativa procesada</td>
+            <td>{act14_physical["negative_processed_precip_count"]}</td>
+        </tr>
+        <tr>
+            <td>VPD negativo</td>
+            <td>{act14_physical["negative_processed_vpd_count"]}</td>
+        </tr>
+    </table>
+
+    <div class="note">
+        Se detectaron {precip_neg:,} valores RAW de precipitación
+        ligeramente negativos. El mínimo fue {precip_neg_min:.8f} mm.
+        Se llevaron a cero únicamente en el dataset procesado.
+    </div>
+</section>
+
+<section>
+    <h3>QA por variable procesada</h3>
+
+    <div class="table-wrapper">
+        {act14_qa_html}
+    </div>
+</section>
+
+<section>
+    <h3>Trazabilidad</h3>
+
+    <table class="meta-table">
+        <tr>
+            <td>Baseline de origen</td>
+            <td><code>{act14_source_run}</code></td>
+        </tr>
+        <tr>
+            <td>Estado</td>
+            <td><strong>{act14_status}</strong></td>
+        </tr>
+    </table>
 </section>
 
 <footer>
