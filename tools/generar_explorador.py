@@ -34,6 +34,8 @@ ACT15_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_5"
 
 ACT21_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_1"
 
+ACT22_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_2"
+
 
 def human_size(path):
     size = path.stat().st_size
@@ -123,6 +125,52 @@ def main():
         act21_standardized_dir / "scaler_parameters.csv"
     )
 
+
+    act22_candidates = [
+        p.parent
+        for p in ACT22_RUNS_ROOT.glob(
+            "m0_pca_*/metadata.json"
+        )
+    ]
+
+    if not act22_candidates:
+        raise FileNotFoundError(
+            "No existe run PCA de Act. 2.2"
+        )
+
+    act22_run_dir = max(
+        act22_candidates,
+        key=lambda p: (
+            p / "metadata.json"
+        ).stat().st_mtime,
+    )
+
+    act22_metadata_path = (
+        act22_run_dir / "metadata.json"
+    )
+
+    act22_explained_path = (
+        act22_run_dir
+        / "explained_variance.csv"
+    )
+
+    act22_loadings_path = (
+        act22_run_dir
+        / "loadings.csv"
+    )
+
+    act22_scree_path = (
+        act22_run_dir
+        / "figures"
+        / "scree_plot.png"
+    )
+
+    act22_heatmap_path = (
+        act22_run_dir
+        / "figures"
+        / "loadings_heatmap.png"
+    )
+
     act15_qa_path = act15_run_dir / "feature_qa.csv"
     act15_metadata_path = act15_run_dir / "metadata.json"
 
@@ -155,6 +203,11 @@ def main():
             act21_high_corr_path,
             act21_standardized_metadata_path,
             act21_scaler_path,
+            act22_metadata_path,
+            act22_explained_path,
+            act22_loadings_path,
+            act22_scree_path,
+            act22_heatmap_path,
         ]
     )
 
@@ -203,6 +256,22 @@ def main():
 
     act21_scaler = pd.read_csv(
         act21_scaler_path
+    )
+
+
+    with open(
+        act22_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act22_metadata = json.load(file)
+
+    act22_explained = pd.read_csv(
+        act22_explained_path
+    )
+
+    act22_loadings = pd.read_csv(
+        act22_loadings_path,
+        index_col=0,
     )
 
     required_columns = {
@@ -583,6 +652,121 @@ def main():
         )
     )
 
+
+    # --------------------------------------------------------
+    # ACTIVIDAD 2.2
+    # --------------------------------------------------------
+
+    act22_pca = act22_metadata["pca"]
+    act22_qa = act22_metadata["pca_qa"]
+
+    act22_rows = int(
+        act22_qa["rows"]
+    )
+
+    act22_input_features = int(
+        act22_metadata[
+            "input_feature_count"
+        ]
+    )
+
+    act22_components = int(
+        act22_pca[
+            "n_components_selected"
+        ]
+    )
+
+    act22_variance_pct = (
+        float(
+            act22_pca[
+                "cumulative_variance_selected"
+            ]
+        )
+        * 100.0
+    )
+
+    act22_status = html.escape(
+        str(
+            act22_metadata.get(
+                "status",
+                "-"
+            )
+        )
+    )
+
+    explained_display = (
+        act22_explained.copy()
+    )
+
+    for col in [
+        "explained_variance_pct",
+        "cumulative_variance_pct",
+    ]:
+        if col in explained_display.columns:
+            explained_display[col] = (
+                explained_display[col]
+                .round(3)
+            )
+
+    act22_explained_html = (
+        explained_display.to_html(
+            index=False,
+            border=0,
+            classes="data-table",
+            justify="center",
+            escape=True,
+        )
+    )
+
+    selected_components = (
+        act22_pca[
+            "selected_components"
+        ]
+    )
+
+    loadings_display = (
+        act22_loadings[
+            selected_components
+        ]
+        .round(4)
+        .reset_index()
+    )
+
+    loadings_display = (
+        loadings_display.rename(
+            columns={
+                loadings_display.columns[0]:
+                    "feature"
+            }
+        )
+    )
+
+    act22_loadings_html = (
+        loadings_display.to_html(
+            index=False,
+            border=0,
+            classes="data-table",
+            justify="center",
+            escape=True,
+        )
+    )
+
+    outputs_root = ROOT / "outputs"
+
+    act22_scree_src = (
+        "../"
+        + act22_scree_path
+        .relative_to(outputs_root)
+        .as_posix()
+    )
+
+    act22_heatmap_src = (
+        "../"
+        + act22_heatmap_path
+        .relative_to(outputs_root)
+        .as_posix()
+    )
+
     # --------------------------------------------------------
     # MAPA ACT. 1.2: DISPONIBILIDAD ERA5-LAND
     # --------------------------------------------------------
@@ -923,6 +1107,10 @@ footer {{
     <a class="nav-item" href="#act-2-1">
         Actividad 2.1<br>
         Redundancia y estandarización
+    </a>
+    <a class="nav-item" href="#act-2-2">
+        Actividad 2.2<br>
+        PCA climático
     </a>
 </aside>
 
@@ -1628,6 +1816,91 @@ footer {{
 
     <div class="table-wrapper">
         {act21_scaler_html}
+    </div>
+</section>
+
+<section id="act-2-2">
+    <h3>Actividad 2.2 — Análisis de Componentes Principales</h3>
+
+    <div class="note">
+        La matriz climática estandarizada fue transformada mediante
+        PCA. Se conservó el número mínimo de componentes necesario
+        para explicar al menos el 90% de la varianza acumulada.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act22_rows}</div>
+            <div class="label">Celdas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act22_input_features}</div>
+            <div class="label">Variables de entrada</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act22_components}</div>
+            <div class="label">PCs retenidos</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act22_variance_pct:.2f}%</div>
+            <div class="label">Varianza acumulada</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act22_qa["missing_values"]}</div>
+            <div class="label">Missing</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act22_status}</div>
+            <div class="label">Estado</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h3>Varianza explicada</h3>
+
+    <div class="table-wrapper">
+        {act22_explained_html}
+    </div>
+
+    <div style="margin-top:1.5rem">
+        <img
+            src="{act22_scree_src}"
+            alt="Scree plot PCA"
+            style="max-width:100%;height:auto;"
+        >
+    </div>
+</section>
+
+<section>
+    <h3>Loadings de los componentes retenidos</h3>
+
+    <div class="table-wrapper">
+        {act22_loadings_html}
+    </div>
+
+    <div style="margin-top:1.5rem">
+        <img
+            src="{act22_heatmap_src}"
+            alt="Heatmap de loadings PCA"
+            style="max-width:100%;height:auto;"
+        >
+    </div>
+</section>
+
+<section>
+    <h3>Salida para clustering</h3>
+
+    <div class="note">
+        La representación multivariada utilizada en las etapas
+        siguientes contiene {act22_rows} celdas descritas por
+        {act22_components} componentes principales, que explican
+        {act22_variance_pct:.2f}% de la varianza acumulada.
     </div>
 </section>
 
