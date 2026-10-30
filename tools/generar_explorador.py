@@ -32,6 +32,8 @@ ACT13_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_3"
 ACT14_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_4"
 ACT15_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe1" / "act_1_5"
 
+ACT21_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_1"
+
 
 def human_size(path):
     size = path.stat().st_size
@@ -74,6 +76,53 @@ def main():
     act14_run_dir = latest_run_dir(ACT14_RUNS_ROOT)
     act15_run_dir = latest_run_dir(ACT15_RUNS_ROOT)
 
+    act21_redundancy_candidates = [
+        p.parent
+        for p in ACT21_RUNS_ROOT.glob("m0_redundancy_*/metadata.json")
+    ]
+
+    act21_standardized_candidates = [
+        p.parent
+        for p in ACT21_RUNS_ROOT.glob("m0_standardized_*/metadata.json")
+    ]
+
+    if not act21_redundancy_candidates:
+        raise FileNotFoundError(
+            "No existe run de redundancia de Act. 2.1"
+        )
+
+    if not act21_standardized_candidates:
+        raise FileNotFoundError(
+            "No existe run estandarizado de Act. 2.1"
+        )
+
+    act21_redundancy_dir = max(
+        act21_redundancy_candidates,
+        key=lambda p: (p / "metadata.json").stat().st_mtime,
+    )
+
+    act21_standardized_dir = max(
+        act21_standardized_candidates,
+        key=lambda p: (p / "metadata.json").stat().st_mtime,
+    )
+
+    act21_redundancy_metadata_path = (
+        act21_redundancy_dir / "metadata.json"
+    )
+
+    act21_high_corr_path = (
+        act21_redundancy_dir
+        / "high_correlation_pairs_ge_090.csv"
+    )
+
+    act21_standardized_metadata_path = (
+        act21_standardized_dir / "metadata.json"
+    )
+
+    act21_scaler_path = (
+        act21_standardized_dir / "scaler_parameters.csv"
+    )
+
     act15_qa_path = act15_run_dir / "feature_qa.csv"
     act15_metadata_path = act15_run_dir / "metadata.json"
 
@@ -102,6 +151,10 @@ def main():
             act14_metadata_path,
             act15_qa_path,
             act15_metadata_path,
+            act21_redundancy_metadata_path,
+            act21_high_corr_path,
+            act21_standardized_metadata_path,
+            act21_scaler_path,
         ]
     )
 
@@ -131,6 +184,26 @@ def main():
 
     with open(act15_metadata_path, encoding="utf-8") as file:
         act15_metadata = json.load(file)
+
+    with open(
+        act21_redundancy_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act21_redundancy_metadata = json.load(file)
+
+    with open(
+        act21_standardized_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act21_standardized_metadata = json.load(file)
+
+    act21_high_corr = pd.read_csv(
+        act21_high_corr_path
+    )
+
+    act21_scaler = pd.read_csv(
+        act21_scaler_path
+    )
 
     required_columns = {
         "pixel_id",
@@ -436,6 +509,78 @@ def main():
         classes="data-table",
         justify="center",
         escape=True,
+    )
+
+
+    # --------------------------------------------------------
+    # ACTIVIDAD 2.1
+    # --------------------------------------------------------
+
+    act21_input = act21_standardized_metadata["input_qa"]
+    act21_std = act21_standardized_metadata["standardization_qa"]
+
+    act21_rows = int(act21_input["rows"])
+    act21_original = int(
+        act21_input["feature_count_original"]
+    )
+    act21_selected = int(
+        act21_input["selected_features"]
+    )
+    act21_excluded = int(
+        act21_input["excluded_features"]
+    )
+
+    act21_high_count = int(
+        act21_redundancy_metadata[
+            "high_correlation_pair_count"
+        ]
+    )
+
+    act21_status = html.escape(
+        str(
+            act21_standardized_metadata.get(
+                "status",
+                "-"
+            )
+        )
+    )
+
+    act21_high_display = act21_high_corr.copy()
+
+    if "r" in act21_high_display.columns:
+        act21_high_display["r"] = (
+            act21_high_display["r"].round(4)
+        )
+
+    if "abs_r" in act21_high_display.columns:
+        act21_high_display["abs_r"] = (
+            act21_high_display["abs_r"].round(4)
+        )
+
+    act21_high_html = act21_high_display.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
+    act21_scaler_display = act21_scaler.copy()
+
+    for col in ["mean", "scale", "variance"]:
+        if col in act21_scaler_display.columns:
+            act21_scaler_display[col] = (
+                act21_scaler_display[col].round(6)
+            )
+
+    act21_scaler_html = (
+        act21_scaler_display.to_html(
+            index=False,
+            border=0,
+            classes="data-table",
+            justify="center",
+            escape=True,
+        )
     )
 
     # --------------------------------------------------------
@@ -774,6 +919,10 @@ footer {{
     <a class="nav-item" href="#act-1-5">
         Actividad 1.5<br>
         Descriptores climáticos
+    </a>
+    <a class="nav-item" href="#act-2-1">
+        Actividad 2.1<br>
+        Redundancia y estandarización
     </a>
 </aside>
 
@@ -1389,6 +1538,96 @@ footer {{
         La matriz final contiene {act15_rows} celdas y
         {act15_feature_count} descriptores, sin valores faltantes,
         infinitos ni píxeles duplicados.
+    </div>
+</section>
+
+<section id="act-2-1">
+    <h3>Actividad 2.1 — Redundancia, selección y estandarización</h3>
+
+    <div class="note">
+        Los 15 descriptores climáticos fueron evaluados mediante
+        correlación de Pearson. Los pares con |r| ≥ 0.90 se
+        utilizaron como bandera de redundancia y no como regla
+        automática de eliminación.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act21_rows}</div>
+            <div class="label">Celdas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act21_original}</div>
+            <div class="label">Descriptores originales</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act21_high_count}</div>
+            <div class="label">Pares |r| ≥ 0.90</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act21_selected}</div>
+            <div class="label">Variables retenidas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act21_excluded}</div>
+            <div class="label">Variables excluidas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act21_status}</div>
+            <div class="label">Estado</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h3>Redundancia detectada</h3>
+
+    <div class="table-wrapper">
+        {act21_high_html}
+    </div>
+</section>
+
+<section>
+    <h3>Resultado de la estandarización</h3>
+
+    <table class="meta-table">
+        <tr>
+            <td>Filas</td>
+            <td>{act21_std["rows"]}</td>
+        </tr>
+        <tr>
+            <td>Variables</td>
+            <td>{act21_std["features"]}</td>
+        </tr>
+        <tr>
+            <td>Missing</td>
+            <td>{act21_std["missing_values"]}</td>
+        </tr>
+        <tr>
+            <td>Infinitos</td>
+            <td>{act21_std["infinite_values"]}</td>
+        </tr>
+        <tr>
+            <td>Máximo |media z|</td>
+            <td>{act21_std["max_abs_feature_mean"]:.3e}</td>
+        </tr>
+        <tr>
+            <td>Máxima desviación de sd=1</td>
+            <td>{act21_std["max_abs_std_deviation_from_one"]:.3e}</td>
+        </tr>
+    </table>
+</section>
+
+<section>
+    <h3>Parámetros del StandardScaler</h3>
+
+    <div class="table-wrapper">
+        {act21_scaler_html}
     </div>
 </section>
 
