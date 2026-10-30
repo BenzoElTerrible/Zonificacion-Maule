@@ -16,8 +16,8 @@ from zonificacion_maule.era5 import (
     get_git_info,
 )
 from zonificacion_maule.era5_baseline import download_year
+from zonificacion_maule.era5_domain import build_climate_domain
 from zonificacion_maule.era5_year import (
-    build_era5_domain,
     get_missing_summary,
     get_year_dates,
     validate_dataset,
@@ -392,7 +392,7 @@ def main():
         _canonical_grid,
         era5_grid,
         domain_summary,
-    ) = build_era5_domain()
+    ) = build_climate_domain()
 
     print()
     print("DOMINIO CLIMÁTICO")
