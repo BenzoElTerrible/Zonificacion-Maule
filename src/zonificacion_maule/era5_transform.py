@@ -10,7 +10,7 @@ from zonificacion_maule.config import (
     ERA5_BASELINE_START_YEAR,
 )
 from zonificacion_maule.era5 import get_git_info
-from zonificacion_maule.era5_year import build_era5_domain
+from zonificacion_maule.era5_domain import build_climate_domain
 
 # ============================================================
 # RUTAS
@@ -18,17 +18,42 @@ from zonificacion_maule.era5_year import build_era5_domain
 
 ROOT = Path(__file__).resolve().parents[2]
 
-SOURCE_RUN_ID = "era5_1991_2020_88831fd"
-
-RAW_PATH = (
-    ROOT
-    / "data"
-    / "raw"
-    / "era5"
-    / "1991-2020"
-    / SOURCE_RUN_ID
-    / "era5_1991_2020.parquet"
+ACT13_RUNS_ROOT = (
+    ROOT / "outputs" / "runs" / "oe1" / "act_1_3"
 )
+
+
+def resolve_source_run():
+    metadata_files = list(
+        ACT13_RUNS_ROOT.glob("*/metadata.json")
+    )
+
+    if not metadata_files:
+        raise FileNotFoundError(
+            "No existen runs de la Actividad 1.3"
+        )
+
+    metadata_path = max(
+        metadata_files,
+        key=lambda path: path.stat().st_mtime,
+    )
+
+    with open(metadata_path, encoding="utf-8") as file:
+        metadata = json.load(file)
+
+    source_run_id = metadata["run_id"]
+    raw_path = ROOT / metadata["baseline_file"]
+
+    if not raw_path.exists():
+        raise FileNotFoundError(
+            f"No existe baseline de Act. 1.3: {raw_path}"
+        )
+
+    return source_run_id, raw_path
+
+
+SOURCE_RUN_ID, RAW_PATH = resolve_source_run()
+
 
 PROCESSED_ROOT = ROOT / "data" / "processed" / "era5" / "act_1_4"
 
@@ -209,8 +234,9 @@ def transform_data(data):
     """
     Convierte unidades físicas y crea descriptores diarios.
 
-    potential_evaporation_sum NO se incluye en el dataset
-    procesado de M0. Permanece disponible en el RAW original.
+    potential_evaporation_sum se convierte de m a mm/día.
+    Se conserva el signo original ECMWF para no alterar
+    artificialmente el significado físico del flujo.
     """
 
     processed = pd.DataFrame(
@@ -260,6 +286,15 @@ def transform_data(data):
 
     processed["net_solar_radiation_mj_m2_day"] = (
         data["surface_net_solar_radiation_sum"] / 1_000_000.0
+    )
+
+    # --------------------------------------------------------
+    # Evaporación potencial: m -> mm/día
+    # Se conserva la convención de signo ECMWF.
+    # --------------------------------------------------------
+
+    processed["potential_evaporation_ecmwf_mm_day"] = (
+        data["potential_evaporation_sum"] * 1000.0
     )
 
     # --------------------------------------------------------
@@ -317,9 +352,14 @@ def transform_data(data):
         },
         "potential_evaporation_sum": {
             "included_in_raw": True,
-            "included_in_processed_m0": False,
-            "reason": (
-                "Definition and sign convention remain under methodological review."
+            "included_in_processed": True,
+            "processed_column": (
+                "potential_evaporation_ecmwf_mm_day"
+            ),
+            "unit_conversion": "m -> mm/day",
+            "sign_convention": (
+                "ECMWF sign preserved; evaporation toward "
+                "the atmosphere is typically negative."
             ),
         },
     }
@@ -591,7 +631,7 @@ def main():
         _canonical_grid,
         era5_grid,
         domain_summary,
-    ) = build_era5_domain()
+    ) = build_climate_domain()
 
     raw = load_raw()
 
@@ -649,8 +689,8 @@ def main():
     )
 
     print(
-        "PEV incluida en M0 procesado: "
-        f"{correction_summary['potential_evaporation_sum']['included_in_processed_m0']}"
+        "PEV incluida en dataset procesado: "
+        f"{correction_summary['potential_evaporation_sum']['included_in_processed']}"
     )
 
     variable_qa = build_variable_qa(processed)
@@ -713,9 +753,7 @@ def main():
         "structural_qa": (structural_qa),
         "physical_qa": (physical_qa),
         "corrections": (correction_summary),
-        "excluded_from_processed_m0": [
-            "potential_evaporation_sum",
-        ],
+        "excluded_from_processed": [],
         "status": (status),
         "git": (git_info),
         "processed_file": (relative_path(processed_path)),
