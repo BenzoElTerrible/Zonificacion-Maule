@@ -36,6 +36,10 @@ ACT21_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_1"
 
 ACT22_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_2"
 
+ACT23_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_3"
+ACT24_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_4"
+ACT25_RUNS_ROOT = ROOT / "outputs" / "runs" / "oe2" / "act_2_5"
+
 
 def human_size(path):
     size = path.stat().st_size
@@ -171,6 +175,21 @@ def main():
         / "loadings_heatmap.png"
     )
 
+
+    act23_run_dir = latest_run_dir(ACT23_RUNS_ROOT)
+    act24_run_dir = latest_run_dir(ACT24_RUNS_ROOT)
+    act25_run_dir = latest_run_dir(ACT25_RUNS_ROOT)
+
+    act23_metadata_path = act23_run_dir / "metadata.json"
+    act23_metrics_path = act23_run_dir / "hac_metrics.csv"
+
+    act24_metadata_path = act24_run_dir / "metadata.json"
+    act24_metrics_path = act24_run_dir / "skater_metrics.csv"
+
+    act25_metadata_path = act25_run_dir / "metadata.json"
+    act25_summary_path = act25_run_dir / "k_selection_summary.csv"
+    act25_decision_path = act25_run_dir / "k_selection_decision.json"
+
     act15_qa_path = act15_run_dir / "feature_qa.csv"
     act15_metadata_path = act15_run_dir / "metadata.json"
 
@@ -208,6 +227,13 @@ def main():
             act22_loadings_path,
             act22_scree_path,
             act22_heatmap_path,
+            act23_metadata_path,
+            act23_metrics_path,
+            act24_metadata_path,
+            act24_metrics_path,
+            act25_metadata_path,
+            act25_summary_path,
+            act25_decision_path,
         ]
     )
 
@@ -272,6 +298,43 @@ def main():
     act22_loadings = pd.read_csv(
         act22_loadings_path,
         index_col=0,
+    )
+
+
+    with open(
+        act23_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act23_metadata = json.load(file)
+
+    act23_metrics = pd.read_csv(
+        act23_metrics_path
+    )
+
+    with open(
+        act24_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act24_metadata = json.load(file)
+
+    act24_metrics = pd.read_csv(
+        act24_metrics_path
+    )
+
+    with open(
+        act25_metadata_path,
+        encoding="utf-8",
+    ) as file:
+        act25_metadata = json.load(file)
+
+    with open(
+        act25_decision_path,
+        encoding="utf-8",
+    ) as file:
+        act25_decision = json.load(file)
+
+    act25_summary = pd.read_csv(
+        act25_summary_path
     )
 
     required_columns = {
@@ -767,6 +830,99 @@ def main():
         .as_posix()
     )
 
+
+    # --------------------------------------------------------
+    # ACTIVIDADES 2.3 - 2.5
+    # --------------------------------------------------------
+
+    hac_display = act23_metrics.copy()
+    skater_display = act24_metrics.copy()
+
+    for table in [hac_display, skater_display]:
+        for col in [
+            "silhouette",
+            "davies_bouldin",
+            "wss",
+        ]:
+            if col in table.columns:
+                table[col] = table[col].round(4)
+
+    act23_metrics_html = hac_display.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
+    act24_metrics_html = skater_display.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
+    selection_display = act25_summary[
+        [
+            "k",
+            "hac_silhouette",
+            "hac_davies_bouldin",
+            "skater_silhouette",
+            "skater_davies_bouldin",
+            "distance_hac_elbow",
+            "distance_skater_elbow",
+            "mean_evidence_rank",
+            "worst_min_cluster_size",
+            "total_singletons",
+        ]
+    ].copy()
+
+    for col in [
+        "hac_silhouette",
+        "hac_davies_bouldin",
+        "skater_silhouette",
+        "skater_davies_bouldin",
+        "mean_evidence_rank",
+    ]:
+        selection_display[col] = (
+            selection_display[col].round(4)
+        )
+
+    act25_summary_html = selection_display.to_html(
+        index=False,
+        border=0,
+        classes="data-table",
+        justify="center",
+        escape=True,
+    )
+
+    act25_selected_k = int(
+        act25_decision["selected_k"]
+    )
+
+    act25_hac_elbow = int(
+        act25_decision["wss_elbows"]["hac"]
+    )
+
+    act25_skater_elbow = int(
+        act25_decision["wss_elbows"]["skater"]
+    )
+
+    act23_rows = int(
+        act23_metadata["input_qa"]["rows"]
+    )
+
+    act23_k_count = len(
+        act23_metadata["method"]["k_values"]
+    )
+
+    act24_rows = int(
+        act24_metadata["input_qa"]["rows"]
+    )
+
+    act24_rook = act24_metadata["rook_qa"]
+
     # --------------------------------------------------------
     # MAPA ACT. 1.2: DISPONIBILIDAD ERA5-LAND
     # --------------------------------------------------------
@@ -1111,6 +1267,20 @@ footer {{
     <a class="nav-item" href="#act-2-2">
         Actividad 2.2<br>
         PCA climático
+    </a>
+    <a class="nav-item" href="#act-2-3">
+        Actividad 2.3<br>
+        HAC-Ward
+    </a>
+
+    <a class="nav-item" href="#act-2-4">
+        Actividad 2.4<br>
+        SKATER
+    </a>
+
+    <a class="nav-item" href="#act-2-5">
+        Actividad 2.5<br>
+        Selección de K
     </a>
 </aside>
 
@@ -1901,6 +2071,128 @@ footer {{
         siguientes contiene {act22_rows} celdas descritas por
         {act22_components} componentes principales, que explican
         {act22_variance_pct:.2f}% de la varianza acumulada.
+    </div>
+</section>
+
+<section id="act-2-3">
+    <h3>Actividad 2.3 — HAC-Ward</h3>
+
+    <div class="note">
+        HAC-Ward se ejecutó sobre los scores PCA retenidos.
+        Se evaluaron múltiples soluciones candidatas sin imponer
+        restricciones espaciales y sin seleccionar todavía un K final.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act23_rows}</div>
+            <div class="label">Celdas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act23_metadata["input_qa"]["dimensions"]}</div>
+            <div class="label">PCs</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act23_k_count}</div>
+            <div class="label">Valores de K</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act23_metadata["status"]}</div>
+            <div class="label">Estado</div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        {act23_metrics_html}
+    </div>
+</section>
+
+
+<section id="act-2-4">
+    <h3>Actividad 2.4 — SKATER</h3>
+
+    <div class="note">
+        SKATER utiliza los mismos scores PCA que HAC-Ward,
+        incorporando la vecindad Rook para construir regiones
+        espacialmente contiguas.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act24_rows}</div>
+            <div class="label">Celdas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act24_rook["components"]}</div>
+            <div class="label">Componentes Rook</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act24_rook["islands"]}</div>
+            <div class="label">Islas</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act24_metadata["connectivity_qa"]["max_fragmentation_excess"]}</div>
+            <div class="label">Fragmentación máxima</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act24_metadata["status"]}</div>
+            <div class="label">Estado</div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        {act24_metrics_html}
+    </div>
+</section>
+
+
+<section id="act-2-5">
+    <h3>Actividad 2.5 — Selección multicriterio del número de zonas</h3>
+
+    <div class="note">
+        HAC-Ward y SKATER fueron comparados utilizando el mismo
+        rango de K. Se integraron Silhouette, Davies-Bouldin,
+        evidencia de codo WSS y tamaños de grupos mediante
+        consenso de rankings.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="value">{act25_selected_k}</div>
+            <div class="label">K* seleccionado</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act25_hac_elbow}</div>
+            <div class="label">Codo HAC</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act25_skater_elbow}</div>
+            <div class="label">Codo SKATER</div>
+        </div>
+
+        <div class="card">
+            <div class="value">{act25_metadata["status"]}</div>
+            <div class="label">Estado</div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        {act25_summary_html}
+    </div>
+
+    <div class="note">
+        Resultado: K* = {act25_selected_k}. Esta actividad
+        determina únicamente el número común de zonas.
+        La decisión entre HAC-Ward y SKATER se realiza en OE3.
     </div>
 </section>
 
