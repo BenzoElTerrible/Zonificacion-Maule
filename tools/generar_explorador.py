@@ -5,6 +5,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+import folium
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,6 +23,7 @@ ACT12_RUN_DIR = (
 ACT12_QA_PATH = ACT12_RUN_DIR / "annual_qa.csv"
 ACT12_MISSING_PATH = ACT12_RUN_DIR / "missing_by_pixel.csv"
 ACT12_METADATA_PATH = ACT12_RUN_DIR / "metadata.json"
+ACT12_MAP_PATH = ROOT / "outputs" / "maps" / "era5_disponibilidad_2024.html"
 
 OUTPUT_DIR = ROOT / "outputs" / "explorer"
 OUTPUT_PATH = OUTPUT_DIR / "index.html"
@@ -217,6 +219,73 @@ def main():
         justify="center",
         escape=True,
     )
+
+
+    # --------------------------------------------------------
+    # MAPA ACT. 1.2: DISPONIBILIDAD ERA5-LAND
+    # --------------------------------------------------------
+    missing_ids = set(missing_by_pixel["pixel_id"].astype(str))
+
+    availability = grid.copy()
+    availability["era5_status"] = availability["pixel_id"].apply(
+        lambda x: (
+            "Sin datos ERA5-Land"
+            if str(x) in missing_ids
+            else "Datos disponibles"
+        )
+    )
+
+    map_center = [
+        float(availability["latitude"].mean()),
+        float(availability["longitude"].mean()),
+    ]
+
+    availability_map = folium.Map(
+        location=map_center,
+        zoom_start=7,
+        tiles="CartoDB positron",
+    )
+
+    folium.GeoJson(
+        availability,
+        name="Disponibilidad ERA5-Land",
+        style_function=lambda feature: {
+            "fillColor": (
+                "#d73027"
+                if feature["properties"]["era5_status"] == "Sin datos ERA5-Land"
+                else "#1a9850"
+            ),
+            "color": "#222222",
+            "weight": 0.8,
+            "fillOpacity": 0.65,
+        },
+        tooltip=folium.GeoJsonTooltip(
+            fields=[
+                "pixel_id",
+                "era5_status",
+                "coverage_pct",
+                "n_rook_neighbors",
+            ],
+            aliases=[
+                "Pixel:",
+                "Estado:",
+                "Cobertura Maule (%):",
+                "Vecinos Rook:",
+            ],
+            localize=True,
+        ),
+    ).add_to(availability_map)
+
+    bounds = availability.total_bounds
+    availability_map.fit_bounds(
+        [
+            [float(bounds[1]), float(bounds[0])],
+            [float(bounds[3]), float(bounds[2])],
+        ]
+    )
+
+    ACT12_MAP_PATH.parent.mkdir(parents=True, exist_ok=True)
+    availability_map.save(ACT12_MAP_PATH)
 
     files = [
         GRID_PATH,
@@ -689,6 +758,28 @@ footer {{
             <div class="label">Duplicados</div>
         </div>
     </div>
+</section>
+
+<section>
+    <h3>Mapa de disponibilidad ERA5-Land</h3>
+
+    <p>
+        El dominio espacial conserva las 353 celdas de la Actividad 1.1.
+        El control de calidad de la Actividad 1.2 identificó
+        13 celdas con ausencia persistente de datos.
+    </p>
+
+    <div class="note">
+        <strong>Verde:</strong> 340 celdas con datos ERA5-Land utilizables.<br>
+        <strong>Rojo:</strong> 13 celdas excluidas del análisis climático
+        por ausencia persistente de datos.
+    </div>
+
+    <iframe
+        class="map-frame"
+        src="../maps/era5_disponibilidad_2024.html"
+        title="Disponibilidad ERA5-Land 2024">
+    </iframe>
 </section>
 
 <section>
