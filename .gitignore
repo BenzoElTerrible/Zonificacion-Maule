@@ -15,3 +15,7 @@ outputs/
 *.log
 .DS_Store
 data/reference/subdere_dpa_2023/
+datos/
+_archivo_pipeline_ia/
+.venv/
+.ruff_cache/
