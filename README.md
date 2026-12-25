@@ -2,10 +2,6 @@
 
 Código, datos y resultados de la memoria de título *Caracterización climática de la Región del Maule mediante agrupamiento jerárquico (HAC) con datos de ERA5-Land* (Ingeniería Civil en Bioinformática, Universidad de Talca, diciembre de 2026).
 
-- **Autor:** Benjamín Vera Garrido
-- **Profesor tutor:** José Antonio Reyes
-- **Profesor informante:** Mauricio Arenas
-
 El trabajo delimita y caracteriza zonas climáticas del Maule a partir de datos diarios de ERA5-Land (1991-2025) en 340 celdas de 0,1°.
 Para cada celda se calculan descriptores climáticos, y las celdas se agrupan con agrupamiento jerárquico aglomerativo con el criterio de Ward (HAC-Ward).
 El árbol se corta de K = 2 a K = 10. Cada corte se evalúa con la silueta, el índice de Davies-Bouldin y la razón BSS/TSS, y su estabilidad en el tiempo se mide con ventanas de 5 y 10 años y el índice de Rand ajustado (ARI).
@@ -26,8 +22,7 @@ El producto final es un GeoPackage con los nueve cortes, la ficha climática de 
 ├── reproducir.py              ejecuta los cuadernos en orden
 ├── verificar_resultados.py    compara los resultados con los valores de la memoria
 ├── pyproject.toml, uv.lock    dependencias y sus versiones exactas
-├── VERSIONES.md               resumen de las versiones de Python y de las librerías
-└── CITATION.cff               cómo citar este trabajo
+└── VERSIONES.md               resumen de las versiones de Python y de las librerías
 ```
 
 Los datos diarios descargados (`datos/1_2/datos_crudos.parquet` y `datos/1_3/datos_procesados.parquet`) no están en el repositorio por su tamaño.
@@ -138,8 +133,6 @@ El HAC, el PCA y el ARI no usan números aleatorios, así que con los mismos dat
 Python 3.12 con pandas, pyarrow, NumPy, geopandas, shapely, pyogrio, scikit-learn, SciPy, matplotlib, libpysal y earthengine-api.
 Las versiones exactas de estas librerías y de sus dependencias están fijadas en `uv.lock` (se instalan con `uv sync`), y `VERSIONES.md` resume las principales.
 
-## Cómo citar
+## Fuente de los datos
 
-Vera Garrido, B. (2026). *Caracterización climática de la Región del Maule mediante agrupamiento jerárquico (HAC) con datos de ERA5-Land* [Memoria de título, Universidad de Talca].
-
-Datos: Muñoz-Sabater, J., y col. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383. https://doi.org/10.5194/essd-13-4349-2021
+ERA5-Land: Muñoz-Sabater, J., y col. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383. https://doi.org/10.5194/essd-13-4349-2021
