@@ -4,10 +4,8 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "earthengine-api>=1.7.46",
-    "folium>=0.20.0",
     "geopandas>=1.2.0",
     "libpysal>=4.15.0",
-    "mapclassify>=2.11.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.3",
     "pandas>=3.0.6",
@@ -15,12 +13,11 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
     "shapely>=2.1.2",
-    "spopt>=0.8.0",
 ]
 
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
-    "pytest>=9.1.1",
-    "ruff>=0.16.10",
+    "nbclient>=0.11.0",
+    "nbformat>=5.11.1",
 ]

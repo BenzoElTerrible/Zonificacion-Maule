@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Si usas este código o sus resultados, cita la memoria de título."
+title: "Caracterización climática de la Región del Maule mediante agrupamiento jerárquico (HAC) con datos de ERA5-Land"
+type: software
+version: "1.0-memoria"
+date-released: "2026-12-24"
+authors:
+  - family-names: "Vera Garrido"
+    given-names: "Benjamín"
+    affiliation: "Universidad de Talca"
+keywords:
+  - zonificación climática
+  - ERA5-Land
+  - agrupamiento jerárquico
+  - criterio de Ward
+  - Región del Maule
+preferred-citation:
+  type: thesis
+  title: "Caracterización climática de la Región del Maule mediante agrupamiento jerárquico (HAC) con datos de ERA5-Land"
+  authors:
+    - family-names: "Vera Garrido"
+      given-names: "Benjamín"
+  institution:
+    name: "Universidad de Talca"
+  year: 2026
+  thesis-type: "Memoria de título, Ingeniería Civil en Bioinformática"

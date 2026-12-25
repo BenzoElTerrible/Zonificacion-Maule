@@ -1,0 +1,16 @@
+descriptor,se_conserva,motivo
+t_media_anual_c,False,r = -0.99 con dias_helada
+t_max_verano_c,False,r = 0.93 con dias_calidos
+t_min_invierno_c,False,r = -0.99 con dias_helada
+amplitud_diaria_c,True,
+amplitud_anual_c,True,
+dias_helada,True,
+dias_calidos,True,
+precip_anual_mm,True,
+precip_invierno_pct,True,
+dias_lluvia,False,r = -0.95 con precip_invierno_pct
+radiacion_mj_m2,True,
+vpd_verano_kpa,False,r = 0.98 con dias_calidos
+hr_media_pct,True,
+viento_ms,True,
+presion_media_hpa,False,r = 0.99 con t_min_invierno_c

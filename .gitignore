@@ -1,21 +1,24 @@
+# Entorno de Python (se crea con uv sync)
 .venv/
-.env
-.env.*
 __pycache__/
-*.py[cod]
+*.pyc
 .ipynb_checkpoints/
-.pytest_cache/
-.ruff_cache/
 
-data/raw/
-data/processed/
-
-outputs/
-
-*.log
+# Sistema
 .DS_Store
-data/reference/subdere_dpa_2023/
-datos/
-_archivo_pipeline_ia/
-.venv/
-.ruff_cache/
+Thumbs.db
+
+# Datos diarios grandes: se descargan con 1.1 y 1.2 o desde la publicación v1.0-memoria (Releases)
+datos/1_2/anios/
+datos/1_2/datos_crudos.parquet
+datos/1_3/datos_procesados.parquet
+
+# Límite regional de SUBDERE: se descarga de la fuente oficial (ver datos/entrada/README.md)
+datos/entrada/subdere_dpa_2023/
+
+# Respaldos y archivos de trabajo personales
+_viejo/
+respaldo*/
+repaldo*/
+bitacora.md
+*.tar.gz
